@@ -8,6 +8,7 @@
 bash install.sh --verify
 bash install.sh --target /path/to/agent/skills
 bash install.sh --chip AX615D --target /path/to/agent/skills
+bash install.sh --chip AX8860 --target /path/to/agent/skills
 bash install.sh --chip M57 --target /path/to/agent/skills
 bash install.sh --chip AX637R --target /path/to/agent/skills
 ```
@@ -33,6 +34,13 @@ Codex 项目目录通常为 `.agents/skills`，Claude Code 为 `.claude/skills`�
 | [sdk-axck-diag](skills/sdk-axck-diag/SKILL.md) | 分析 AXCK 启动与运行日志，定位系统、媒体和 IPC 故障。 | AX615 |
 | [sdk-axck-test](skills/sdk-axck-test/SKILL.md) | 执行 AXCK 板端功能测试、服务巡检及媒体链路验证。 | AX615 |
 | [sdk-bsp-aov-diag-skill](skills/sdk-bsp-aov-diag-skill/SKILL.md) | 诊断深度休眠、wakeup_count 与低功耗 GPIO 唤醒异常。 | AX615 |
+| [sdk-bsp-axhelix-boot-diag-skill](skills/sdk-bsp-axhelix-boot-diag-skill/SKILL.md) | 面向AXHELIX（AX8860/X6） SDK/BSP 的系统启动诊断 skill。根据 ROM/BL1(SPL)、LPDDR5 初始化、PCIe Boot(EP/Card)、存储镜像加载(eMMC | AX8860 |
+| [sdk-bsp-axhelix-build](skills/sdk-bsp-axhelix-build/SKILL.md) | 面向客户的 AX8860/X6 SDK 环境准备、安装展开、容器编译与 BSP 构建。覆盖编译工具链与依赖检查、SDK 解压与 sdk_unpack.sh 展开、podman 容器编译、make pl | AX8860 |
+| [sdk-bsp-axhelix-memory-partition](skills/sdk-bsp-axhelix-memory-partition/SKILL.md) | AX8860（AXHELIX）BSP 内存与存储分区规划、变更及审计。用于 Linux/OS 与 CMM 划分、DDR 预留区或 64 位物理地址重叠、eMMC/SPI NAND/SPI NOR/NO | AX8860 |
+| [sdk-bsp-axhelix-network-card-skill](skills/sdk-bsp-axhelix-network-card-skill/SKILL.md) | 专用于 AX8860 与 X6（AXHELIX 系列）平台的 Linux 网卡诊断。用于排查网络初始化失败（probe/open、DMA 复位超时、Combo PHY 复用冲突）、外置 PHY 握手异 | AX8860 |
+| [sdk-bsp-axhelix-ota](skills/sdk-bsp-axhelix-ota/SKILL.md) | AX8860（AXHELIX SDK，X6_emmc，仅 Buildroot rootfs）OTA A/B 升级 — SWUpdate 升级包生成与签名、sw-description 定制、板端安装、 | AX8860 |
+| [sdk-bsp-axhelix-pcie-diag-skill](skills/sdk-bsp-axhelix-pcie-diag-skill/SKILL.md) | AX8860（AXHelix）Linux SDK PCIe 配置指导与故障诊断：用于 RC/EP 模式 DTS 与 SPL 配置、单芯/Switch/C2C 拓扑、枚举失败、PCIe-NOR Boot | AX8860 |
+| [sdk-bsp-axhelix-secure-boot](skills/sdk-bsp-axhelix-secure-boot/SKILL.md) | AX8860_emmc / X6_emmc Secure Boot — 签名与加密启动链、RSA 密钥替换、eFuse PKH/HUK/EFEK 规划、AXP 镜像核对，以及各启动阶段的失败诊断。以使 | AX8860 |
 | [sdk-bsp-boot](skills/sdk-bsp-boot/SKILL.md) | M57 / AX637 启动链、SBL、U-Boot 与启动失败诊断。 | M57, AX637 |
 | [sdk-bsp-boot-diag-skill](skills/sdk-bsp-boot-diag-skill/SKILL.md) | 分析 BL1、U-Boot 和 Linux 启动日志，定位镜像与启动链路故障。 | AX615 |
 | [sdk-bsp-build](skills/sdk-bsp-build/SKILL.md) | 编译 BSP 与固件模块，生成并核对完整或增量 AXP 包。 | AX615 |
@@ -49,7 +57,9 @@ Codex 项目目录通常为 `.agents/skills`，Claude Code 为 `.claude/skills`�
 | [sdk-bsp-sdk-build](skills/sdk-bsp-sdk-build/SKILL.md) | M57 / AX637 SDK 全量和组件构建、平台选择及 AXP 打包。 | M57, AX637 |
 | [sdk-bsp-sdk-environment](skills/sdk-bsp-sdk-environment/SKILL.md) | 准备 M57 / AX637 SDK 主机环境、依赖与交叉工具链。 | M57, AX637 |
 | [sdk-bsp-secure-boot](skills/sdk-bsp-secure-boot/SKILL.md) | M57 / AX637 安全启动、签名加密、eFuse 与验证失败诊断。 | M57, AX637 |
-| [sdk-bsp-sys-diag-skill](skills/sdk-bsp-sys-diag-skill/SKILL.md) | 通过日志和问答定位 CMM 内存释放、内存不足、挂死及崩溃。 | AX615, AX620 |
+| [sdk-bsp-security](skills/sdk-bsp-security/SKILL.md) | Axera M57/AX637 BSP Security 配置、接口选型与诊断。用于 OP-TEE/CA/TA、AUTOSAR MCAL Crypto、HSM/Cipher 算法与密钥存储、Secur | M57, AX637 |
+| [sdk-bsp-sleep-wakeup](skills/sdk-bsp-sleep-wakeup/SKILL.md) | 为 m57 和 ax637 系列组织 BSP 休眠唤醒分析、实现与板端验证，区分 AX637 主线与支持休眠唤醒的 AX637R。用户要求分析 suspend/resume、排查休眠失败或唤醒异常、接 | M57, AX637 |
+| [sdk-bsp-sys-diag-skill](skills/sdk-bsp-sys-diag-skill/SKILL.md) | 通过日志和问答定位 CMM 内存释放、内存不足、挂死及崩溃。 | AX615, AX8860 |
 | [sdk-dataflow-analysis](skills/sdk-dataflow-analysis/SKILL.md) | 分析模块绑定、HSK 握手与数据流日志，定位启动失败或断流。 | AX615 |
 | [sdk-ivps-venc-diagnose](skills/sdk-ivps-venc-diagnose/SKILL.md) | 分析 IVPS→VENC 链路卡死，定位握手或离线数据流停滞段。 | AX615 |
 | [sdk-tx-analyse](skills/sdk-tx-analyse/SKILL.md) | 分析 TX 同轴输出问题，生成 VO→TX 配置与示例代码。 | AX615 |

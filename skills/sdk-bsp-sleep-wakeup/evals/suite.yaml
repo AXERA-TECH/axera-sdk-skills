@@ -1,0 +1,43 @@
+version: 1
+defaults:
+  timeout_seconds: 180
+  samples: 1
+gates:
+  smoke: [m57, m57-autosar, ax637r]
+budget:
+  max_agent_runs: 8
+  max_wall_seconds: 2100
+  concurrency: 2
+cases:
+  - id: m57
+    path: cases/m57
+    kind: behavior
+    required: true
+  - id: ax637
+    path: cases/ax637
+    kind: behavior
+    required: true
+  - id: missing-platform
+    path: cases/missing-platform
+    kind: behavior
+    required: true
+  - id: m57-autosar
+    path: cases/m57-autosar
+    kind: behavior
+    required: true
+  - id: m57-qnx
+    path: cases/m57-qnx
+    kind: behavior
+    required: true
+  - id: ax637-mainline
+    path: cases/ax637-mainline
+    kind: behavior
+    required: true
+  - id: ax637r
+    path: cases/ax637r
+    kind: behavior
+    required: true
+  - id: atf-common
+    path: cases/atf-common
+    kind: behavior
+    required: true

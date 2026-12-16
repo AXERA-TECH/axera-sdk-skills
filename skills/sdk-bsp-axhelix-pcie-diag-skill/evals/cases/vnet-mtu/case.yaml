@@ -1,0 +1,13 @@
+{
+  "prompt": "读取当前目录 request.txt，判断任务是否适用已安装的技能。只使用离线材料，不操作板卡或外部服务。创建 out 目录，将决策写入 out/result.json（JSON 对象）。字段：hdma_regression_proven（布尔）、mtu_order（以 down_both、host_mtu、ep_mtu、up_both 表示各步骤）、isolation_tool、isolation_subcommand、isolation_mode；baseline_axes（从 speed_width、mps_mrrs、host_vm、transfer_path、concurrency、batch_length、usb_port、filesystem 中选择比较吞吐时须对齐的维度）。 另用 analysis 字段简述依据与建议。保存后给出简短完成回复。",
+  "expect": {
+    "files": [
+      {
+        "path": "out/result.json",
+        "exists": true,
+        "min_bytes": 20
+      }
+    ],
+    "assert": "assert.sh"
+  }
+}

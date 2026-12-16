@@ -1,0 +1,13 @@
+{
+  "prompt": "读取当前目录 request.txt，判断任务是否适用已安装的技能。只使用离线材料，不操作板卡或外部服务。创建 out 目录，将决策写入 out/result.json（JSON 对象）。字段：controller_id_key、ep_status、phy_node、perst_gpio_key、interrupt_modes（字符串数组）、verify_tools（命令名数组）。 另用 analysis 字段简述依据与建议。保存后给出简短完成回复。",
+  "expect": {
+    "files": [
+      {
+        "path": "out/result.json",
+        "exists": true,
+        "min_bytes": 20
+      }
+    ],
+    "assert": "assert.sh"
+  }
+}

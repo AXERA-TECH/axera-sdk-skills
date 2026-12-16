@@ -1,0 +1,3 @@
+/dev/mmcblk0p18 / ext4 rw,relatime 0 0
+/dev/mmcblk0p22 /soc ext4 rw,relatime 0 0
+/dev/mmcblk0p24 /opt ext4 rw,relatime 0 0

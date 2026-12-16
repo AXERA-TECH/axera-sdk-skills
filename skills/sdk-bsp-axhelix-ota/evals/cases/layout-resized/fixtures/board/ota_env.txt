@@ -1,0 +1,6 @@
+PARTITION="3M(uboot),3M(uboot_b),2M(env),1M(atf),1M(atf_b),16K(misc),16K(misc_bak),1M(optee),1M(optee_b),12M(logo),1M(dtb),1M(dtb_b),64M(kernel),64M(kernel_b),2048M(rootfs),2048M(rootfs_b),20M(param),20M(param_bak),2048M(soc),2048M(soc_b),2048M(opt),2048M(opt_b),128K(metadata),128K(metadata_bak)"
+SPL_B_OFFSET="256K"
+AXP_PATH="build/out/X6_emmc_V1.0.0_20260101000000_glibc.axp"
+ROOTFS_FLAVOR="buildroot"
+ROOTFS_IMG="rootfs_signed_sparse.ext4"
+VERSION="1.0.0"

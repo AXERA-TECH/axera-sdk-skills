@@ -1,0 +1,3 @@
+enter do_axera_boot
+secboot verify is enabled, CONFIG option is not match
+kernel image secureboot checked failed

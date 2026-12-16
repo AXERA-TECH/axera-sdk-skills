@@ -28,13 +28,13 @@ AX_IVPS_ReleaseChnFrame(grp, chn, &frame);
 
 ## 二、预防规范（推给客户/团队，杜绝复发）
 
-1. **token 规范化**：`AX_SYS_MemAlloc(..., "模块名")` 一律传有辨识度的 token（如 `qsvideo`/`venc_in`），出事时 `cat /proc/ax_proc/mem_cmm_info` 一眼看出 owner，反查 phyaddr 事半功倍。
+1. **token 规范化**：`AX_SYS_MemAlloc(..., "模块名")` 一律传有辨识度的 token（如 `qsvideo`/`venc_in`），出事时通过 `cat /proc/ax_proc/mem_cmm_info` 获得命名线索，再结合调用链确认 owner，反查 phyaddr 事半功倍。
 2. **释放即清零**：`MemFree`/`Release` 成功后立刻把本地句柄清掉，避免 stale 值被二次释放：
    ```c
-   if (phyaddr) { AX_SYS_MemFree(phyaddr, vir); phyaddr = 0; vir = NULL; }
+   if (phyaddr && AX_SYS_MemFree(phyaddr, vir) == 0) { phyaddr = 0; vir = NULL; }
    ```
 3. **封装配对**：把 `Get → (Mmap → 用 → Munmap) → Release` 封成一个函数（或 C++ RAII / `goto err` 单出口），杜绝上层随手补一句 `MemFree`。
-4. **Code review 硬规则**：见到 `Get*Frame` / `GetStream` / `GetBlock` 之后出现 `AX_SYS_MemFree`，直接打回。
+4. **Code review 硬规则**：检查 Get/Release 后的 MemFree 是否针对同一借用资源；独立申请的 CMM 仍应正常释放。
 5. **异常路径也要配对**：错误分支里别漏 `Release`/`Munmap`，也别重复 `Free`——用单出口清理最稳。
 
 ## 三、接口层根治方向（给 SDK/BSP 团队的建议）

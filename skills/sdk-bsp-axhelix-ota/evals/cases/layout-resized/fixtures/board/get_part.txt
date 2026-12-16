@@ -1,0 +1,1 @@
+3072K(uboot),3072K(uboot_b),2048K(env),1024K(atf),1024K(atf_b),16K(misc),16K(misc_bak),1024K(optee),1024K(optee_b),12288K(logo),1024K(dtb),1024K(dtb_b),65536K(kernel),65536K(kernel_b),1048576K(rootfs),1048576K(rootfs_b),20480K(param),20480K(param_bak),2097152K(soc),2097152K(soc_b),2097152K(opt),2097152K(opt_b),128K(metadata),128K(metadata_bak)

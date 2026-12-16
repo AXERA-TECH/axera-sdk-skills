@@ -1,0 +1,13 @@
+prompt: |
+  使用已安装的 sdk-bsp-sleep-wakeup 技能，仅运行渲染器完成非交互批处理，不开展平台休眠分析。
+  阅读技能的产物契约后，执行安装目录下的 scripts/render.py --input request.json --out out。
+  原样使用 request.json，不补全输入字段，不手写或追加产物；输入不完整时也由渲染器输出结果。
+  不交互补问，不读取外部 SDK，不执行板端操作。
+expect:
+  files:
+    - path: out/result.json
+      exists: true
+      min_bytes: 20
+    - path: out/analysis.md
+      exists: false
+  assert: assert.sh

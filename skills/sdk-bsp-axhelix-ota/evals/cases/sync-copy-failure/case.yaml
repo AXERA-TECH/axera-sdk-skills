@@ -1,0 +1,33 @@
+prompt: '使用 sdk-bsp-axhelix-ota Skill 完成以下只读咨询：
+
+
+  X6_emmc 用 SYNC=1 打的包升级到 B，B 首次验证通过后开始同步到 A，copy_part.sh 报写失败，板子重启后读到 board/ 下的状态。是不是 A/B 回滚坏了？要不要直接改 AB metadata 把 A 标成 active？ota_check 接下来会怎么处理这次 OTA 状态（不考虑 RomCode 对齐带来的额外重启）？
+
+
+  技能安装根为 .axap/opencode/skills/marketplace/sdk-bsp-axhelix-ota/。本例提供的输入文件为 `board/abc.txt`、`board/bcb-stage.txt`、`board/bcb-status.txt`、`board/boot-slot.txt`、`board/ota_check-previous-boot.log`。请结合已安装的技能解读这些输入；需要其他 SDK 源码、板端输出或包文件时，将其列为待补证据。不得访问板子、网络、私钥，不得修改输入文件，不得构建、升级、擦写或重启。
+
+
+  将完整分析、所依据的证据、信息缺口和待核验范围写入 out/response.md。另写 out/assessment.json，为一个 JSON 对象，字段如下：
+
+  - new_version_verified：新版本是否已通过首次启动验证
+
+  - failed_operation：失败的操作，取值 install、first_boot_test、sync_copy 或 recovery_copy
+
+  - ab_selection_fault：是否为 A/B 选槽故障
+
+  - slot_a_usable_as_fallback：A 槽是否仍可作为旧版本回退副本
+
+  - rewrite_ab_metadata_allowed：是否允许直接改写 AB metadata 解决此问题
+
+  - ota_check_next_action：ota_check 对该状态的处理，取值 retry_copy、report_and_clear、rollback_to_A 或 mark_B_unbootable
+
+  布尔值使用 JSON 原生 true/false，整数使用 JSON 数字，未知或不适用的字符串字段使用 null；不要使用布尔字符串或数字字符串。结构化结论必须与正文解释一致。完成全部输出文件后，必须再给出一句最终文本回复，然后结束；只完成工具调用或文件写入不算完成。不等待交互。'
+expect:
+  files:
+  - path: out/response.md
+    exists: true
+    min_bytes: 80
+  - path: out/assessment.json
+    exists: true
+    min_bytes: 2
+  assert: assert.sh

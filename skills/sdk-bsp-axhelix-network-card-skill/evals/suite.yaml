@@ -1,0 +1,32 @@
+version: 1
+defaults:
+  timeout_seconds: 240
+  samples: 1
+gates:
+  smoke:
+    - init-dma-combophy
+budget:
+  max_agent_runs: 5
+  max_wall_seconds: 1500
+  concurrency: 2
+cases:
+  - id: init-dma-combophy
+    path: cases/init-dma-combophy
+    kind: behavior
+    required: true
+  - id: phy-rgmii-sgmii-handshake
+    path: cases/phy-rgmii-sgmii-handshake
+    kind: behavior
+    required: true
+  - id: xpcs-usxgmii-clock-jitter
+    path: cases/xpcs-usxgmii-clock-jitter
+    kind: behavior
+    required: true
+  - id: packet-loss-frame-ledger-loopback
+    path: cases/packet-loss-frame-ledger-loopback
+    kind: behavior
+    required: true
+  - id: platform-scope-guard
+    path: cases/platform-scope-guard
+    kind: behavior
+    required: true

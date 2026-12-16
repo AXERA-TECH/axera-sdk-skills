@@ -1,0 +1,6 @@
+ROOTFS_FLAVOR := debian
+ifeq ($(ROOTFS_FLAVOR),buildroot)
+ROOTFS_DMVERITY := TRUE
+else
+ROOTFS_DMVERITY := FALSE
+endif

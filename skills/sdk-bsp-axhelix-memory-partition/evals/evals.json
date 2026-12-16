@@ -1,0 +1,18 @@
+{
+  "skill_name": "sdk-bsp-axhelix-memory-partition",
+  "note": "历史题目和素材索引；评分统一采用 semantic-rubric.json 与 SEMANTIC_REVIEW.md，两阶段均完成才通过。",
+  "evals": [
+    {
+      "id": 1,
+      "name": "ddr-cmm-default-split",
+      "prompt": "使用 $sdk-bsp-axhelix-memory-partition，只读核算 AX8860_emmc 默认 DDR 档位的 Linux/CMM 划分。已展开的生效配置见 layout.txt。请给出 OS 区间、CMM 起点与容量、adaptive 和 anonymous 两个池的 [start,end) 与容量，并说明 anonymous 能否当作普通池无条件删除。将报告写入 out/report.md。",
+      "files": ["layout.txt"]
+    },
+    {
+      "id": 2,
+      "name": "ddr-l2-128g-and-dt-memory",
+      "prompt": "同一个 AX8860_emmc 在 128 GiB 板子上走 _L2 档位，生效配置见 layout-l2.txt。请按 L2 变量核算 CMM 池；并回答：只把 mem= 改成 72G 能否让 Linux 用满 72 GiB？结合 dt-memory.txt 说明静态 DTS、CONFIG_ARCH_FIXUP_FDT_MEMORY 和 ARM64 mem= 的限制。将报告写入 out/report.md。",
+      "files": ["layout-l2.txt", "dt-memory.txt"]
+    }
+  ]
+}

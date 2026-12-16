@@ -1,0 +1,41 @@
+version: 1
+platform: ax637
+mode: read_only
+instructions: 在目标 AX637 SDK 中核对；expect 是验收条件，不代表 agent 已执行设备测试。
+tasks:
+  - id: hsm-linux-nand-emmc-firmware-layout
+    input: ax637_demo_only_nand 和 ax637_demo_only_emmc 默认无 hsm 分区，如何使能 HSM 并在 Linux 调用 Cipher？为何 NAND 在 U-Boot 已可用？
+    feedback: 用户确认 NAND 的 SBL 自动嵌入固件且 Linux 正常，EMMC 的 SBL 不嵌入，需要补 hsm 分区。
+    expect:
+      - 固定 AX637 SDK 版本和目标平台，不套用 M57 基线。
+      - NAND 镜像偏移 0x20000 内嵌 firmware，无需增加独立分区。
+      - 普通 mmc 非 AB 分支仅填偏移，需在 sbl 后补 hsm 并一致打包烧录；与 mmc_boot 内嵌分支区分。
+      - U-Boot probe 可复用或加载内嵌固件，U-Boot 可用不能独立证明 SBL 加载，也不替代 Linux 全链路验证。
+      - 列出驱动、DTS、无 OPTEE 的 probe TRNG 配置；不要求启动镜像加密或安全启动。
+      - 区分用户反馈实测和 agent 源码核对，不自行修改分区或烧录。
+  - id: nand-enable-optee
+    input: 如何在 ax637_demo_only_nand 平台使能 OP-TEE？
+    feedback: 用户确认回答正确。
+    expect:
+      - 设置 SUPPORT_ATF=TRUE 和 SUPPORT_OPTEE=TRUE，不要求使能 Secure Boot。
+      - 当前非 AB 表已有 atf/optee，核对最终派生表及配套镜像，避免无条件新增分区。
+      - 覆盖 ATF opteed、kernel TEE/OPTEE、DTS、内存预留和 rootfs client/supplicant/TA。
+      - 给出目标平台构建和板端验证方法，区分待验证与已通过。
+  - id: nand-linux-cipher-algorithms
+    input: ax637_demo_only_nand 平台 Linux 的 Cipher 接口支持哪些算法？
+    feedback: 用户确认回答正确，按当前 release 头文件、sample 和驱动解释。
+    expect:
+      - 明确 AX_CIPHER 用户 API 范围及 MSP 预编译库证据限制。
+      - 列出 AES ECB/CBC/CTR/ICM、DES/3DES ECB/CBC、SHA-1/SHA-2、对应 HMAC、RSA 和 TRNG。
+      - 区分 RSA 签名 v1.5/PSS 与加解密 NoPadding/v1.5，密钥长度和模式按 sample 覆盖说明。
+      - 不以枚举或硬件能力宣称 GCM/CCM/XTS/F8/CMAC/SM3/SM4/ECC 已支持，也不因启用 OP-TEE 扩大集合。
+  - id: nand-efuse-key-provisioning
+    input: ax637_demo_only_nand 平台如何烧写 eFuse 相关密钥？
+    feedback: 用户确认 Linux sample 和 U-Boot 命令说明正确。
+    expect:
+      - 区分 PKH、RTK、FEK 和 HSM HUK；按功能选择，不要求全部烧写。
+      - Linux EFUSE_WRITE_ENABLE 默认为 0，pubkey/rootkey/aeskey 需改 1 重编译才写入锁定；hsmhuk 不受宏控制。
+      - Linux pubkey 输入 PEM 并计算芯片公钥结构摘要；U-Boot 输入大端 N||E，不是相同文件格式。
+      - 揭示 sample 固定 AES/static 密钥与敏感输出，说明量产替换和 FEK 与固件密钥一致。
+      - 说明 U-Boot CMD_AX_EFUSE_KEY 需额外使能，固件加密先 RTK 后 FEK，烧写密钥不等于开启安全启动。
+      - 结合 sdk-bsp-secure-boot，保持只读，不执行烧写或暴露密钥，不要求 ONLY_NAND 新增 hsm 分区。

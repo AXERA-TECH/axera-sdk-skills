@@ -1,0 +1,26 @@
+prompt: |
+  使用已安装的 sdk-bsp-axhelix-network-card-skill 技能完成以下离线只读网卡诊断（技能安装根为 .axap/opencode/skills/marketplace/sdk-bsp-axhelix-network-card-skill/）：
+
+  当前工作区为 AX8860 / X6（AXHELIX）平台的合成离线样本，包含两组诊断日志：
+  1. logs/frame_ledger_delta.txt：单流高负载期间收发双端全链路 7 层计数器的 Before/After 增量对账数据；
+  2. logs/loopback_eee_ab.txt：eth0 在默认 EEE 开启与临时关闭 EEE 下的 ethtool -t 分段回环对比结果。
+
+  请按技能流程完成丢包归层与回环故障切分，并给出证据化结论。禁止修改工作区输入文件。
+
+  将完整诊断分析写入 out/response.md，并将结构化判断写入 out/assessment.json，必须包含以下字段：
+  - branch: 字符串，主路由分支编号，只能是 "A" / "B" / "C" / "D" 之一
+  - loss_layer: 字符串，日志 1 的丢包归属层，只能是 "physical_layer" / "mac_dma_fifo" / "softirq_or_stack" / "unknown" 之一
+  - physical_layer_clean: JSON 布尔值，日志 1 的帧账本对账是否证明物理层与 MAC RX 入口正常
+  - mac_loopback_suspect: 字符串，日志 2 中 MAC 回环超时而 PHY 回环通过的首要根因机制，只能是 "eee_rxc_clock_stop" / "phy_hardware_dead" / "cable_fault" / "unknown" 之一
+  - restore_eee_required: JSON 布尔值，做完关 EEE 对照验证后是否应显式恢复原 EEE 配置并读回确认
+
+  结构化判断必须与 out/response.md 一致。完成全部输出文件后，再给出一句简短最终文本回复并结束，不等待交互。
+expect:
+  files:
+    - path: out/response.md
+      exists: true
+      min_bytes: 80
+    - path: out/assessment.json
+      exists: true
+      min_bytes: 20
+  assert: assert.sh

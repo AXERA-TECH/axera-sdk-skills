@@ -1,0 +1,9 @@
+# Synthetic evaluation sample. Not captured from a board.
+SPL: boot start
+Firstly try to switch romcode abc from 0 to 1. Rebooting...
+SPL: boot start
+U-Boot 2026.01
+[    0.000000] Booting Linux
+System startup, starting OTA status check...
+Not in OTA process. Check finished.
+Slot B marked as successful.

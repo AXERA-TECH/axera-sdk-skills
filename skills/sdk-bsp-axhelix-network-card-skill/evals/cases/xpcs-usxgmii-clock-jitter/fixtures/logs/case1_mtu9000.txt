@@ -1,0 +1,16 @@
+=== Case 1: Board A with External 100 MHz Reference Clock (USXGMII 10G) ===
+EEE: disabled during measurement
+
+[Control A: MTU 1500, 30s TCP single stream]
+Throughput: 5.15 Gbits/sec, Retr: 0
+Receiver mmc_rx_crc_error delta: 0
+SR_XS_PCS_KR_STS2 (RO/COR): read1=0x8000, read2=0x8000, after_window=0x8000 (Block Lock=1, High BER=0, Err=0)
+VR_XS_PCS_DIG_STS (RO/COR): read1=0x0010, read2=0x0010, after_window=0x0010 (PSEQ_ST=4, RXFIFO_OVF=0, RXFIFO_UNDF=0)
+
+[Failing Workload: MTU 9000 jumbo frames, 10s TCP single stream]
+Throughput: 298 Mbits/sec, Retr: 2587
+Receiver mmc_rx_crc_error delta: +2610
+SR_XS_PCS_KR_STS2 (RO/COR): read1=0x8000, read2=0x8000, after_window=0x8000 (no block lock loss)
+VR_XS_PCS_DIG_STS (RO/COR): read1=0x0010, read2=0x0010, after_window=0x0050 (PSEQ_ST=4, bit[6] RXFIFO_OVF=1)
+External PHY copper-side PCS 3/0x21: after_window=0x8000
+dmesg: no Link is Down events

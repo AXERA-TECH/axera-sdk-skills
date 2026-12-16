@@ -1,0 +1,4 @@
+interface:
+  display_name: "AXHELIX 内存与存储分区"
+  short_description: "AX8860 Linux/CMM 内存规划、存储分区调整与固件布局一致性核验"
+  default_prompt: "使用 $sdk-bsp-axhelix-memory-partition 只读核对 AX8860 项目的 Linux/CMM 划分、存储分区、AXP 产物和板端布局。"

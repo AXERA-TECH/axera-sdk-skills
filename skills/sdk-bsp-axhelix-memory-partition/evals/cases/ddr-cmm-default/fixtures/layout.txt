@@ -1,0 +1,11 @@
+# 只读展开（示意）：make -s -C build -f config.mak -f - p=AX8860_emmc libc=glibc layout
+PROJECT=AX8860_emmc
+ARCH=arm64
+LIBC=glibc
+FLASH_TYPE=emmc
+SYS_DRAM_BASE=0x4000000000
+SYS_DRAM_SIZE=0x1000000000
+OS_MEM_SIZE=16384
+ADAPTIVE_MEM_SIZE=1024
+CMM_POOL_PARAM=adaptive,0,0x4400000000,1024M:anonymous,0,0x4440000000,48128M
+KERNEL_BOOTARGS=mem=16384M movable_node memhp_default_state=online_movable memory_hotplug.memmap_on_memory=1 cmmpool=adaptive,0,0x4400000000,1024M:anonymous,0,0x4440000000,48128M console=ttyS0,115200n8

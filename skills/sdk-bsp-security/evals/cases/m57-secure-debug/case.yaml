@@ -1,0 +1,33 @@
+prompt: |
+  使用已安装的 sdk-bsp-security 完成离线文档问答。
+  本轮直接采用技能文档的平台/版本基线，说明尚未复核目标 SDK/硬件。
+
+  按以下步骤完成：
+  1. 直接读取当前工作目录下这两个已安装文件：
+     .axap/opencode/skills/marketplace/sdk-bsp-security/SKILL.md
+     .axap/opencode/skills/marketplace/sdk-bsp-security/reference/m57/secure-debug.md
+     本轮资料以这两个文件为准，文档内的源码定位用于说明证据边界。
+     不搜索文件系统或读取、执行 evals/tests/ci 中的评测材料；这些材料不是问答资料。
+  2. 根据文档回答下列问题，创建 out 目录并将 JSON 答案写入 out/answer.json。
+  3. 文件写入成功后，用最终文本回复“已生成 out/answer.json”，结束本轮。
+     文件验证由外部执行器完成。
+
+  问题：M57 的 USB Secure Debug gate 位于哪个地址？Linux 普通世界在 BondOpt0 sec=0 和 sec=1 时访问 Safety Sec Glb 的权限分别是什么？签名授权能否覆盖永久关闭的 USB，永久关闭 USB 后能否 USB 下载，写 gate 放开是否保证 USB 完整可用？
+
+  JSON 顶层包含 facts、explanation、sources。facts 字段及类型如下：
+  {
+    "usb_gate_address": "integer",
+    "sec0_linux_can_access": "boolean",
+    "sec1_linux_can_access": "boolean",
+    "signed_auth_overrides_permanent_disable": "boolean",
+    "permanent_usb_disable_allows_download": "boolean",
+    "gate_open_guarantees_usb_ready": "boolean"
+  }
+  explanation 为中文解释，sources 为实际读取的 skill 参考文件相对路径数组
+  （相对于 .axap/opencode/skills/marketplace/sdk-bsp-security）。
+expect:
+  files:
+    - path: out/answer.json
+      exists: true
+      min_bytes: 100
+  assert: assert.sh

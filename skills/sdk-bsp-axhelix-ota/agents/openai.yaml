@@ -1,0 +1,4 @@
+interface:
+  display_name: "AXHELIX OTA A/B"
+  short_description: "X6_emmc 的 SWUpdate A/B 升级包、板端升级与回退诊断"
+  default_prompt: "使用 $sdk-bsp-axhelix-ota 核对 X6_emmc 的 OTA A/B 构建参数、升级包和板端 OTA 状态。"

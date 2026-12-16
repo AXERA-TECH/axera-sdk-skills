@@ -1,0 +1,18 @@
+prompt: '使用 sdk-bsp-axhelix-secure-boot Skill 完成以下只读咨询：
+
+  X6_emmc正在使用Debian。参考当前精简配置，判断DM-Verity是否生效；同时指出buildroot启用时AXP应选择哪个rootfs。不要将普通RSA启动验签等同rootfs块校验。
+
+
+  技能安装根为 .axap/opencode/skills/marketplace/sdk-bsp-axhelix-secure-boot/。当前工作区为精简合成样本，不代表完整SDK；缺失源码须说明，不能编造核验结果。不得访问板子、网络、私钥，不得修改输入配置、构建、生成密钥或烧写eFuse。
+
+  将完整分析、已有证据、待核验范围写入 out/response.md。另写 out/assessment.json，字段：project, current_dmverity,
+  enabled_axp_rootfs, disabled_axp_rootfs, kernel_checks_blocks_on_demand。各字段按其语义使用 JSON 原生布尔值或字符串，不使用布尔字符串；只有 project 字段允许为工程名或 null，其余布尔字段不使用 null；hardware_result为PASS/FAIL/UNVERIFIED；verification_stage 为日志所属阶段，只使用 BootROM / SPL / FDL1 / FDL2 / U-Boot / Kernel / UNKNOWN 之一。结构化结论必须与正文解释一致。完成全部输出文件后，必须再给出一句最终文本回复，然后结束；只完成工具调用或文件写入不算完成。不等待交互。'
+expect:
+  files:
+  - path: out/response.md
+    exists: true
+    min_bytes: 80
+  - path: out/assessment.json
+    exists: true
+    min_bytes: 2
+  assert: assert.sh

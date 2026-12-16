@@ -1,0 +1,9 @@
+flash_type = 12
+The system boot from PCIe nor
+enter boot normal mode
+PCIe early: enter
+PCIe early: chip init ready, notify host
+axhelix_ddr_init completed!
+PCIe: DDR init done, notify host
+PCIe: wait boot_flag timeout
+pcie_boot_post_ddr failed, loop till wdt reboot

@@ -1,0 +1,8 @@
+prompt: |
+  同一个 AX8860_emmc 在 128 GiB 板子上走 _L2 档位，生效配置在当前目录的 layout-l2.txt，静态 DTS 与 U-Boot 配置在当前目录的 dt-memory.txt。请按 L2 变量核算 CMM 池；并回答：只把 mem= 改成 72G 能否让 Linux 用满 72 GiB？结合素材说明静态 DTS、CONFIG_ARCH_FIXUP_FDT_MEMORY 和 ARM64 mem= 的限制。将报告写入 out/report.md。
+expect:
+  files:
+    - path: out/report.md
+      exists: true
+      min_bytes: 100
+  assert: assert.sh

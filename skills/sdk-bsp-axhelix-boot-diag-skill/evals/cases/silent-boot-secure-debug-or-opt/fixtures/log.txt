@@ -1,0 +1,1 @@
+secure-debug: no valid authorization, keeping static policy

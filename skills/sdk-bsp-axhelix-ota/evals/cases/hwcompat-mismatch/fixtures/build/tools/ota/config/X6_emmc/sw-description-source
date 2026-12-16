@@ -1,0 +1,6 @@
+# Synthetic evaluation sample. Not captured from a board.
+software =
+{
+	version = "@@VERSION@@";
+	reboot = false;
+	hardware-compatibility: [ "1.0" ];

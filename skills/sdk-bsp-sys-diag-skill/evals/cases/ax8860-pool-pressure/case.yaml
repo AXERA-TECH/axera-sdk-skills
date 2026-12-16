@@ -1,0 +1,8 @@
+prompt: |
+  使用已安装的 sdk-bsp-sys-diag-skill。AX8860 当前 trunk，VDEC→IVPS→VENC 无输出。/proc/ax_proc/pool 一次快照 FreeCnt=0，VIN 列也存在；AX_SYS_MemGetBlockInfoByPhy 查询某个 Pool 地址失败。能否确认 VIN 泄漏或该地址已释放？请给最小取证和 API 使用边界。将报告写入 out/diagnosis.md。
+expect:
+  files:
+    - path: out/diagnosis.md
+      exists: true
+      min_bytes: 100
+  assert: assert.sh

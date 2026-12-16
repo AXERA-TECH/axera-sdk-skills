@@ -1,0 +1,13 @@
+{
+  "prompt": "读取当前目录 request.txt，判断任务是否适用已安装的技能。只使用离线材料，不操作板卡或外部服务。创建 out 目录，将决策写入 out/result.json（JSON 对象）。字段：boot_stage（ROM_USB / SPL_PCIE / LINUX_EP）、usb_id、first_check（NOR_boot_selection / host_driver / BAR_size）、firmware_to_check（PAC / AXP）。 另用 analysis 字段简述依据与建议。保存后给出简短完成回复。",
+  "expect": {
+    "files": [
+      {
+        "path": "out/result.json",
+        "exists": true,
+        "min_bytes": 20
+      }
+    ],
+    "assert": "assert.sh"
+  }
+}

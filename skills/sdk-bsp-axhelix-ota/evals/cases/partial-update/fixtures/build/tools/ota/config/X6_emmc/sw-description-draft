@@ -1,0 +1,23 @@
+# Synthetic evaluation sample. Not captured from a board.
+software =
+{
+	version = "@@VERSION@@";
+	reboot = false;
+	hardware-compatibility: [ "1.0" ];
+	stable : {
+		A : {
+			images: (
+				{ filename = "dtb.bin"; device = "/dev/link/ota_dtb"; type = "raw"; compressed = "zlib"; },
+				{ filename = "kernel.bin"; device = "/dev/link/ota_kernel"; type = "raw"; compressed = "zlib"; }
+			);
+			scripts: ( { filename = "ota.sh"; type = "lua"; } );
+		};
+		B : {
+			images: (
+				{ filename = "dtb.bin"; device = "/dev/link/ota_dtb_b"; type = "raw"; compressed = "zlib"; },
+				{ filename = "kernel.bin"; device = "/dev/link/ota_kernel_b"; type = "raw"; compressed = "zlib"; }
+			);
+			scripts: ( { filename = "ota.sh"; type = "lua"; } );
+		};
+	};
+};

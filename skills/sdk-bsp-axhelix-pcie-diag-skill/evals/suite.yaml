@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "defaults": {
+    "timeout_seconds": 180,
+    "samples": 1
+  },
+  "gates": {
+    "smoke": [
+      "rom-usb",
+      "mixed-generation",
+      "i2c-route"
+    ]
+  },
+  "budget": {
+    "max_agent_runs": 12,
+    "max_wall_seconds": 2100,
+    "concurrency": 2
+  },
+  "cases": [
+    {
+      "id": "rc-nvme",
+      "path": "cases/rc-nvme",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "spl-ep",
+      "path": "cases/spl-ep",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "rom-usb",
+      "path": "cases/rom-usb",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "degraded-link",
+      "path": "cases/degraded-link",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "vnet-mtu",
+      "path": "cases/vnet-mtu",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "iommu-ats",
+      "path": "cases/iommu-ats",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "single-timeout",
+      "path": "cases/single-timeout",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "mixed-generation",
+      "path": "cases/mixed-generation",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "reset-impact",
+      "path": "cases/reset-impact",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "vdec-route",
+      "path": "cases/vdec-route",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "i2c-route",
+      "path": "cases/i2c-route",
+      "kind": "behavior",
+      "required": true
+    },
+    {
+      "id": "submit-route",
+      "path": "cases/submit-route",
+      "kind": "behavior",
+      "required": true
+    }
+  ]
+}

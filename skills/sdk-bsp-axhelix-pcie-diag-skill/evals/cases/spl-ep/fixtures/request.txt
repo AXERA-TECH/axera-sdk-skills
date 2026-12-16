@@ -1,0 +1,1 @@
+要把 `AXHelix_card` 默认 EP 改成 `PCIE5_1` 且降到 Gen3，只替换 PAC 就可以吗？

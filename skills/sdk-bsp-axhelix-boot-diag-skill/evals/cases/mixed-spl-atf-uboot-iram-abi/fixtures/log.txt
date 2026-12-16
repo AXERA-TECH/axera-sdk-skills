@@ -1,0 +1,5 @@
+flash_type = 4
+The system boot from eMMC
+axhelix_ddr_init completed!
+boot_os = 3
+ERROR:   anti-rollback: bad iram abi_size=0x01100003

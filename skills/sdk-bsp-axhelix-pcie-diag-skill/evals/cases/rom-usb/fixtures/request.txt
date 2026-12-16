@@ -1,0 +1,1 @@
+x86 插上 AXHelix 卡后 `lspci -d 1f4b:` 为空，`lsusb` 看到 `32c9:1000`。

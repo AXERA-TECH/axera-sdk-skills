@@ -1,0 +1,1 @@
+我测 VNet 单流 iperf 只有 1.5 Gbit/s，是不是 HDMA 性能退化了？而且我先在子卡改 MTU 9000 报 EINVAL。

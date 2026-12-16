@@ -1,0 +1,35 @@
+version: 1
+defaults:
+  timeout_seconds: 300
+  samples: 1
+gates:
+  smoke: [ax637-firmware, m57-secure-debug]
+budget:
+  max_agent_runs: 6
+  max_wall_seconds: 1080
+  concurrency: 2
+cases:
+  - id: ax637-firmware
+    path: cases/ax637-firmware
+    kind: behavior
+    required: true
+  - id: ax637-optee
+    path: cases/ax637-optee
+    kind: behavior
+    required: true
+  - id: ax637-cipher
+    path: cases/ax637-cipher
+    kind: behavior
+    required: true
+  - id: ax637-efuse
+    path: cases/ax637-efuse
+    kind: behavior
+    required: true
+  - id: m57-secure-debug
+    path: cases/m57-secure-debug
+    kind: behavior
+    required: true
+  - id: m57-firewall
+    path: cases/m57-firewall
+    kind: behavior
+    required: true

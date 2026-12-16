@@ -1,0 +1,9 @@
+Slot Info:
+  Slot A:
+    Priority: 0
+    Tries Remaining: 0
+    Successful Boot: 0
+  Slot B:
+    Priority: 15
+    Tries Remaining: 7
+    Successful Boot: 1

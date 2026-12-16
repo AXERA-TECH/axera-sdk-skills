@@ -1,0 +1,6 @@
+# Synthetic evaluation sample. Not captured from a board.
+[INFO ] : SWUPDATE running :  [install_single_image] : Found installer for stream rootfs_signed_sparse.ext4.zlib raw_fs
+--- Exec post-install tasks ---
+Step 3/3: Update ota_state in the misc partition to 1.
+[INFO ] : SWUPDATE successful !
+OTA install exit status: 0

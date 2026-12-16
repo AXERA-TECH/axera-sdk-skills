@@ -1,0 +1,20 @@
+=== eth0 (RGMII, RTL8211F, 1000Mb/s Full) Segmented Loopback A/B ===
+
+[Baseline: EEE enabled & active]
+ethtool --show-eee eth0 => EEE status: enabled - active
+ethtool -t eth0:
+  1. MAC Loopback         FAIL (ret = -110, ETIMEDOUT after 200ms)
+  2. PHY Loopback         PASS (ret = 0)
+  dmesg: TX descriptor cur/dirty advanced, LM=1 enabled, RX matched=0
+
+[Single-variable toggle: ethtool --set-eee eth0 eee off]
+ethtool --show-eee eth0 => EEE status: disabled
+ethtool -t eth0:
+  1. MAC Loopback         PASS (ret = 0)
+  2. PHY Loopback         PASS (ret = 0)
+
+[Restore: ethtool --set-eee eth0 eee on]
+ethtool --show-eee eth0 => EEE status: enabled - active
+ethtool -t eth0:
+  1. MAC Loopback         FAIL (ret = -110, ETIMEDOUT)
+  2. PHY Loopback         PASS (ret = 0)

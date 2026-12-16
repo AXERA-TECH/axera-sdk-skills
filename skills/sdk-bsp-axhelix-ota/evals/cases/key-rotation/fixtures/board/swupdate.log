@@ -1,0 +1,3 @@
+# Synthetic evaluation sample. Not captured from a board.
+[ERROR] : SWUPDATE failed [0] ERROR crypto/swupdate_rsa_verify_openssl.c : EVP_DigestVerifyFinal failed, error 0x2000068 0
+[ERROR] : SWUPDATE failed [1] Image invalid or corrupted. Not installing ...

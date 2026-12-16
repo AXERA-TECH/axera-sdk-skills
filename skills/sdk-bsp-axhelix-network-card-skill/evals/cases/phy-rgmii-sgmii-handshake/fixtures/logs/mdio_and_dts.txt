@@ -1,0 +1,19 @@
+=== eth0 (RGMII) MDIO & Delay Registers ===
+phytool read eth0/2/0x02 => 0x001c
+phytool read eth0/2/0x03 => 0xc916
+DTS eth0 phy-mode = "rgmii-id"
+External PHY RTL8211F MIICR (Page 0xd08 Reg 0x11 TXDLY=1 [+2ns], Reg 0x15 RXDLY=1 [+2ns])
+SoC SYS_GLB RGMII delay register: TX_DLY_EN=1 (+2ns), RX_DLY_EN=1 (+2ns)
+Note: Both SoC MAC side and external PHY side currently add 2ns delay (total 4ns).
+
+=== eth1 (SGMII) MDIO & DTS ===
+phytool read eth1/6:1/0x02 => 0x937c
+phytool read eth1/6:1/0x03 => 0x4050
+phytool read eth1/6:1/0x01 (read 1) => 0x0004
+phytool read eth1/6:1/0x01 (read 2) => 0x0004 (Media PMA Link Up)
+DTS eth1:
+  phy-mode = "sgmii";
+  /* managed = "in-band-status"; is omitted */
+  ethernet-phy@6 {
+      jls,serdes-an; /* External PHY host-side SGMII AN enabled */
+  };

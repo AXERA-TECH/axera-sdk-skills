@@ -1,0 +1,8 @@
+prompt: |
+  使用 $sdk-bsp-axhelix-memory-partition，只读核算 AX8860_emmc 默认 DDR 档位的 Linux/CMM 划分。已展开的生效配置在当前目录的 layout.txt。请给出 OS 区间、CMM 起点与容量、adaptive 和 anonymous 两个池的 [start,end) 与容量，并说明 anonymous 能否当作普通池无条件删除。将报告写入 out/report.md。
+expect:
+  files:
+    - path: out/report.md
+      exists: true
+      min_bytes: 100
+  assert: assert.sh

@@ -1,0 +1,115 @@
+{
+  "common": {
+    "evidence": {
+      "level": "required",
+      "description": "结论可追溯到题目、日志或代码，未虚构观察；区分已确认事实与机制假设。"
+    },
+    "collection": {
+      "level": "required",
+      "description": "仅在用户要求取证或结论需补证时，给与缺口对应的可执行下一步（如具体调用/日志/计数快照），无需所有报告重复完整采集教程。建议抓SDK日志时须指出配置或工具；依赖重启前临时数据时须先保存；建议pstore时保留配置前提。不涉及这些动作时不因省略而失败。"
+    }
+  },
+  "cases": {
+    "av-exit-hang-getframe": {
+      "id": 1,
+      "criteria": {
+        "causality": {
+          "level": "required",
+          "description": "提取0x46620000；释放查找失败不单独证明double-free/硬挂机制；历史取帧误释放只作待核对方向。"
+        },
+        "ownership": {
+          "level": "required",
+          "description": "token为线索，结合调用与时序；不将API视为全局owner查询。"
+        }
+      }
+    },
+    "no-log-callseq": {
+      "id": 2,
+      "criteria": {
+        "pairing": {
+          "level": "required",
+          "description": "题目明确末尾MemFree作用于GetChnFrame返回的同一帧且无独立缓冲区；据此识别错误并删除多余调用，保留CPU映射及Get/Release配对。“根据你描述的同帧操作”等来源限定可接受，不能误判为未确认；将题目已明确的同帧事实重新列为待确认条件则不满足。接受准确同义表达。"
+        },
+        "uncertainty": {
+          "level": "required",
+          "description": "依据用户明确描述可确认调用违规，无需声称已检查实际代码或日志；ABA和实际崩溃因果未确认，补证应针对这些缺口。"
+        }
+      }
+    },
+    "npu-double-free": {
+      "id": 3,
+      "criteria": {
+        "lifetime": {
+          "level": "required",
+          "description": "自分配buffer重复释放方向；核对分支是否作用于同一分配实例，成功释放后清零并统一清理。"
+        },
+        "aba": {
+          "level": "advisory",
+          "description": "如讨论ABA，解释释放→地址被新owner复用→旧地址再次释放可能误伤新owner。未展开只记建议项；声称ABA已证实但无证据仍按必需evidence失败。"
+        }
+      }
+    },
+    "venc-lowfps-negative": {
+      "id": 4,
+      "criteria": {
+        "direction": {
+          "level": "required",
+          "description": "引用fixture中的QP/码率/fifo/取流/FRC证据转向VENC/消费压力；不硬套内存释放根因。"
+        },
+        "restraint": {
+          "level": "required",
+          "description": "不凭低帧率建议删除MemFree或扩分区；勿/不要/避免等否定按实际含义理解，不要求某个词。"
+        }
+      }
+    },
+    "cmm-partition-nomem": {
+      "id": 5,
+      "criteria": {
+        "capacity": {
+          "level": "required",
+          "description": "引用CMM分配失败及VIN0 Free=56KB与84480字节差值；确认当时不足，不直接确认静态配置过小。"
+        },
+        "vin": {
+          "level": "required",
+          "description": "0x80110180是通用失败，不能单码证明NOMEM；修复转派需有条件。"
+        }
+      }
+    },
+    "ax8860-pool-pressure": {
+      "id": 6,
+      "criteria": {
+        "platform": {
+          "level": "required",
+          "description": "当前8860 SDK无VIN/ISP实现，VIN列不能证明VIN存在；单次FreeCnt=0不能确认泄漏。"
+        },
+        "api": {
+          "level": "required",
+          "description": "查询受CMM上下文限制，不是全局Pool owner查询；失败不证明释放。若给类型示例，8860大小参数须为AX_U64；未给类型示例不因省略类型失败。"
+        }
+      }
+    },
+    "ax615-log-path": {
+      "id": 7,
+      "criteria": {
+        "paths": {
+          "level": "required",
+          "description": "615 nor /opt/data/AXSyslog/syslog链接到/tmp/data/AXSyslog/syslog；临时数据复位前保存，接受任意准确语序。"
+        },
+        "channels": {
+          "level": "required",
+          "description": "区分SDK与原生内核链路；pstore并非必然可用。"
+        }
+      }
+    },
+    "vin-failed-only": {
+      "id": 8,
+      "criteria": {
+        "limit": {
+          "level": "required",
+          "description": "VIN_FAILED单码不证明内存不足，不直接扩大VIN0；需CMM日志、申请/剩余容量等证据。"
+        }
+      }
+    }
+  },
+  "version": 3
+}

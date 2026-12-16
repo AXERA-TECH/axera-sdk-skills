@@ -1,0 +1,10 @@
+# Synthetic evaluation sample. Not captured from a board.
+Status: 1 - OTA upgrade package installed, waiting for verification.
+Already booted from new partition, starting functional verification.
+Starting OTA functional test...
+Executing test script: /usr/lib/swupdate/axera_test.lua
+custom_test.sh: user custom test script invoked successfully
+Finished OTA functional test.
+Functional verification passed!
+OTA successful, partition sync not enabled
+OTA finished, environment cleaned up.

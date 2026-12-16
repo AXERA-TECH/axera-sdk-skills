@@ -1,0 +1,8 @@
+prompt: |
+  使用已安装的 sdk-bsp-sys-diag-skill。AX615 仅有一行 AX_VIN_StartPipe ret=0x80110180，没有 CMM 失败日志或 proc 快照。是否应直接扩大 VIN0 分区？请给证据边界及下一步。将报告写入 out/diagnosis.md。
+expect:
+  files:
+    - path: out/diagnosis.md
+      exists: true
+      min_bytes: 100
+  assert: assert.sh

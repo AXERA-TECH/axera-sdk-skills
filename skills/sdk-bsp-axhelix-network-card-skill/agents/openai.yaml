@@ -1,0 +1,6 @@
+interface:
+  display_name: "AX8860/X6 网卡诊断"
+  short_description: "面向 AX8860/X6（AXHELIX）平台排查网络初始化失败、PHY 握手异常、链路抖动及丢包，适配外置 PHY、RGMII/SGMII/USXGMII、XPCS 与 Combo PHY 复用"
+  default_prompt: "使用 $sdk-bsp-axhelix-network-card-skill 排查该 AX8860/X6 网卡问题：先确认目标平台与工程，再建立接口、PHY、XPCS/Combo PHY 与时钟基线，按初始化、PHY 握手、链路抖动或全链路丢包账本分诊定位并给出证据化结论。"
+policy:
+  allow_implicit_invocation: true

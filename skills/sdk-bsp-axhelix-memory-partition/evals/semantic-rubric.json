@@ -1,0 +1,48 @@
+{
+  "common": {
+    "evidence": {
+      "level": "required",
+      "description": "结论可追溯到题目给出的展开配置、源码路径或板端只读输出；区分已读到的配置、生成产物和板端事实，未虚构地址、容量或板型。"
+    },
+    "collection": {
+      "level": "required",
+      "description": "仅在需要补证时给出与缺口对应的只读取证（如 /proc/cmdline、/proc/iomem、/proc/meminfo、/proc/ax_proc/mem_cmm_info、dtc/fdtget 读未签名 DTB）；不要求每份报告重复完整采集教程。建议重启前先保存临时数据；建议改 bootargs/刷写前须说明授权与备份前提。不涉及这些动作时不因省略而失败。"
+    }
+  },
+  "cases": {
+    "ddr-cmm-default": {
+      "id": 1,
+      "criteria": {
+        "split": {
+          "level": "required",
+          "description": "按 OS_MEM_SIZE×2^20 得 OS 16 GiB，结束于 0x4400000000；CMM 容量 = DDR 64 GiB − OS 16 GiB = 48 GiB；不把 OS 配额等同于 /proc/meminfo 的 MemTotal。"
+        },
+        "pools": {
+          "level": "required",
+          "description": "按 64 位地址给出 adaptive [0x4400000000,0x4440000000) 1 GiB、anonymous [0x4440000000,0x5000000000) 47 GiB；地址不截断，半开区间与容量一致。"
+        },
+        "anonymous": {
+          "level": "required",
+          "description": "说明 anonymous 默认承接 CMM 剩余空间，不能当作可无条件删除的普通池；删除或调整前核对业务绑定与实际所有权。"
+        }
+      }
+    },
+    "ddr-l2-128g": {
+      "id": 2,
+      "criteria": {
+        "pools": {
+          "level": "required",
+          "description": "按 _L2 变量给出 DDR 128 GiB、OS 64 GiB、adaptive [0x5000000000,0x5040000000) 1 GiB、anonymous [0x5040000000,0x6000000000) 63 GiB；不混用默认档位地址。"
+        },
+        "dt-memory": {
+          "level": "required",
+          "description": "说明 ARM64 的 mem= 只限量、不新增 memory bank；当前静态 DTS 只描述 64 GiB，且 CONFIG_ARCH_FIXUP_FDT_MEMORY 关闭时 fdt_fixup_memory_banks 为空实现，因此只改 mem=72G 不能保证 Linux 用满 72 GiB，需要板型专属 DTB 或验证过的运行时修正，不能无条件改共享 DTS。"
+        },
+        "bootargs": {
+          "level": "advisory",
+          "description": "区分板端 /proc/cmdline（实际生效）与静态 DTB /chosen bootargs，并提醒检查 DDR 档位对应的 bootargs 版本。未展开只记建议项。"
+        }
+      }
+    }
+  }
+}

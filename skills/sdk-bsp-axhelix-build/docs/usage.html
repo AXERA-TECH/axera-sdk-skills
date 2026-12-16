@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>sdk-bsp-axhelix-build 使用说明</title>
+<style>
+:root{--ink:#203246;--muted:#536679;--blue:#164f99;--line:#d7e1eb;--paper:#fff;--canvas:#edf3f8;--code:#f1f5fa}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.8 "Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif}a{color:var(--blue);text-underline-offset:3px}button,select{font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #4d87cc;outline-offset:3px}.layout{max-width:1280px;margin:auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:30px;padding:32px 28px}.sidebar{position:sticky;top:28px;height:calc(100vh - 56px);overflow:auto;padding:20px 8px}.brand{font-weight:700;font-size:19px;margin-bottom:6px}.sidebar p{font-size:13px;color:var(--muted);margin:0 0 20px}nav a{display:block;padding:7px 12px;text-decoration:none;border-left:3px solid transparent;color:var(--muted);margin:3px 0}nav a:hover,nav a.active{border-color:var(--blue);background:#dde8f4;color:var(--blue)}.print{margin:22px 12px;border:1px solid var(--line);background:white;padding:6px 14px;color:var(--ink)}main{background:var(--paper);padding:44px 48px;min-width:0;border:1px solid var(--line)}header{border-bottom:3px solid var(--blue);padding-bottom:28px}h1{font-size:34px;line-height:1.35;margin:0 0 16px;letter-spacing:-.5px}header p{margin:0;color:var(--muted)}.meta{margin-top:15px;font-size:13px}h2{font-size:25px;line-height:1.4;margin:0 0 20px}h3{font-size:18px;margin:25px 0 10px}section{padding:34px 0;border-bottom:1px solid var(--line)}p{margin:12px 0}code{font:.9em/1.65 "Cascadia Code","DejaVu Sans Mono",Consolas,monospace;overflow-wrap:anywhere}p code,li code,td code{background:var(--code);padding:2px 5px;border-radius:3px}.command{position:relative;margin:15px 0;background:var(--code);border-left:3px solid #829fc1}pre{margin:0;padding:40px 18px 18px;overflow-x:auto;white-space:pre;line-height:1.65}.copy{position:absolute;top:6px;right:10px;border:1px solid var(--line);background:white;padding:2px 8px;border-radius:3px;font-size:12px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;font-size:14px}th{background:var(--code)}details{border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin:10px 0}details summary{cursor:pointer;color:var(--blue)}@media(max-width:900px){.layout{grid-template-columns:1fr;padding:16px;gap:16px}.sidebar{position:static;height:auto;padding:12px}.sidebar nav{display:flex;flex-wrap:wrap;gap:5px}nav a{padding:4px 8px;border-left:0;border-bottom:2px solid transparent;font-size:14px}.sidebar p{margin-bottom:10px}.print{margin:12px 0 0}main{padding:28px 22px}h1{font-size:28px}}
+@media print{body{background:white;font-size:11pt}.layout{display:block;padding:0;max-width:none}.sidebar,.copy,#toast{display:none}main{padding:0;border:0}section{padding:18px 0}h2,h3{break-after:avoid}.command,table,blockquote{break-inside:avoid}pre{padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}a{color:inherit}header{padding-bottom:16px}}
+</style></head><body><div class="layout"><aside class="sidebar"><div class="brand">AX8860 BSP</div><p>构建与交付使用手册</p><nav aria-label="目录"><a href="#start">开始使用</a><a href="#env">环境准备</a><a href="#install">安装 SDK</a><a href="#container">容器编译</a><a href="#context">SDK 与工程</a><a href="#workflow">选择流程</a><a href="#full">完整编译</a><a href="#modules">模块编译</a><a href="#package">打包</a><a href="#verify">产物验证</a><a href="#report">报告与排查</a></nav><button type="button" class="print" id="print">打印 / 保存 PDF</button></aside><main><header><h1>sdk-bsp-axhelix-build 使用说明</h1><p>从环境准备、安装展开到编译组件、打包并验证本次产物，让每个步骤都有明确输入和交付结果。</p><div class="meta">根据当前 SKILL.md 整理 · 面向客户的 AX8860 SDK · 单文件离线版</div></header>
+
+<section id="start"><h2>开始使用</h2><p><code>sdk-bsp-axhelix-build</code> 用于 AX8860 客户 SDK 的环境准备、安装展开、容器编译、工程/模块发现、固件编译、镜像构建、axp/pac/swu 打包与产物验证。</p>
+<p>支持目标 SDK 的 <code>plist</code> 实际列出的 <code>AX8860_*</code> 和 <code>X6_emmc</code> 工程；环境准备默认只检查并报告；范围止于 <code>axp</code>/<code>pac</code>/<code>swu</code> 产物，AXDL 烧写不属于本技能。</p>
+<h3>首次调用示例</h3><blockquote>使用 $sdk-bsp-axhelix-build。SDK 包在 /work/AXHELIX_SDK_V0.7.0.tgz。先检查编译环境，说明如何解压并展开 SDK，再列出当前工程，说明完整编译并生成 AXP 的命令和产物验证方式。先给方案，不执行。</blockquote><p>确认方案后，若要执行，可明确要求“按该方案执行”。只想查看命令时写明“仅给方案，不执行”。</p></section>
+
+<section id="env"><h2>环境准备（检查 + 报告）</h2><p>默认<strong>只探测并报告</strong>，不擅自执行 <code>apt/pip/sudo</code>；经用户确认后才执行。</p>
+<h3>依赖检查</h3><div class="command"><button class="copy" type="button">复制</button><pre><code>bash "$SKILL_DIR/scripts/check-env.sh"</code></pre></div>
+<p>脚本逐项检查 apt 包、命令、pip 模块，并输出缺失清单与建议命令。关键依赖包括 <code>make gcc g++ build-essential libc6:i386 lib32stdc++6 zlib1g-dev libncurses5-dev u-boot-tools texinfo gawk libssl-dev bc bison flex dtc ninja-build podman kmod</code> 及 pip 的 <code>lxml cmake pyelftools rsa pycryptodome</code>。</p>
+<h3>工具链检查</h3><div class="command"><button class="copy" type="button">复制</button><pre><code>bash "$SKILL_DIR/scripts/check-toolchain.sh" "$AX8860_ROOT"</code></pre></div>
+<p>检查 <code>aarch64-none-linux-gnu-gcc</code> 是否可用、版本是否为 <code>arm-gnu-toolchain-13.3.rel1</code>，并核对 <code>build/cross_arm64_glibc.mak</code> 的 <code>CROSS</code> 是否指向实际工具链。</p>
+<h3>/bin/sh 检查</h3><p><code>readlink -f /bin/sh</code> 若指向 <code>dash</code>，提示执行 <code>sudo dpkg-reconfigure dash</code> 选择 No。</p></section>
+
+<section id="install"><h2>安装 SDK</h2><h3>解压与展开</h3><div class="command"><button class="copy" type="button">复制</button><pre><code>tar -xvf AXHELIX_SDK_Vx.x.x.tgz
+cd AXHELIX_SDK_Vx.x.x
+./sdk_unpack.sh</code></pre></div>
+<p>内核/u-boot/atf/optee 源码默认联网下载，也可用本地包指定：</p>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>./sdk_unpack.sh -k ~/kernel/linux-6.18.33.tar.gz \
+                -u ~/boot/uboot/u-boot-2026.01.tar.bz2 \
+                -a ~/boot/atf/lts-v2.8.36.zip \
+                -o ~/boot/optee/4.6.0.zip</code></pre></div>
+<p>或使用包装脚本（含展开校验）：</p>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>bash "$SKILL_DIR/scripts/unpack-sdk.sh" unpack "$AX8860_ROOT" -k ... -u ... -a ... -o ...
+bash "$SKILL_DIR/scripts/unpack-sdk.sh" verify "$AX8860_ROOT"</code></pre></div>
+<h3>清理</h3><p><code>sdk_clean.sh</code> 会删除展开产物且不保留用户修改/新增文件，执行前必须备份私有数据：</p>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>bash "$SKILL_DIR/scripts/unpack-sdk.sh" clean "$AX8860_ROOT"</code></pre></div>
+<p><strong>编译前置</strong>：SDK 包只带 AX patch，不含 <code>linux-6.18.33</code>、<code>u-boot-2026.01</code>、<code>lts-v2.8.36</code>、<code>4.6.0</code> 四个第三方源码。重新编译内核、私有驱动或 BL1/ATF/U-Boot/OP-TEE 前，必须先联网下载或用 <code>-k/-u/-a/-o</code> 提供本地源码包；仅重打 AXP 且不重编上述模块时可跳过。</p></section>
+
+<section id="container"><h2>容器编译（可选）</h2><p>免装交叉工具链，用 podman 容器编译：</p>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>podman pull registry.cn-hangzhou.aliyuncs.com/axera/helix:v1.0
+podman run -it --rm --name helix-compiler --pids-limit 0 \
+    -v "$AX8860_ROOT":/workspace -w /workspace \
+    registry.cn-hangzhou.aliyuncs.com/axera/helix:v1.0 /bin/bash
+cd /workspace/build
+make p=AX8860_emmc clean all install axp -j64
+exit
+podman ps -a</code></pre></div>
+<p><code>--rm</code> 使容器退出自动删除；<code>--pids-limit 0</code> 解除进程数限制；产物经 <code>-v</code> 挂载写回宿主机。</p></section>
+
+<section id="context"><h2>确认 SDK 与工程</h2><p><code>AX8860_ROOT</code> 指 SDK 根目录，必须包含 <code>build/Makefile</code> 与 <code>build/projects/</code>。</p>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>test -f "$AX8860_ROOT/build/Makefile"
+test -d "$AX8860_ROOT/build/projects"
+make -C "$AX8860_ROOT/build" plist</code></pre></div>
+<p>以 <code>plist</code> 实时输出为准；X6 的 <code>X6_emmc</code> 在 V0.9 SDK 中默认 Debian，在启用时打包会检查 rescue initramfs；客户 SDK 的 <code>AX8860_*</code> 工程通常为 <code>AX8860_nor/nand/emmc/card/ssd</code>。工程名不明确时先跑 <code>plist</code>，不要猜。</p>
+<h3>发现模块</h3><div class="command"><button class="copy" type="button">复制</button><pre><code>make -C "$AX8860_ROOT/build" p="$PROJECT" list</code></pre></div>
+<p>客户 SDK 用 <code>CORE_MODULES</code> 与 <code>BIN_MODULES</code> 定义模块。<code>make list</code> 必须带 <code>p=$PROJECT</code>。</p></section>
+
+<section id="workflow"><h2>选择构建流程</h2><table><thead><tr><th>流程</th><th>适用条件</th><th>核心动作</th></tr></thead><tbody>
+<tr><td><code>full</code></td><td>需要完整固件，或依赖不明确</td><td>完整编译、安装并生成 AXP</td></tr>
+<tr><td><code>module</code></td><td>修改范围局限于模块，依赖已知</td><td>编译安装模块；按归属更新 image 和 AXP</td></tr>
+<tr><td><code>fast AXP</code></td><td>组件与镜像已构建安装</td><td>只重新打包，并验证新产物</td></tr>
+</tbody></table>
+<p>执行前说明根目录、工程、范围、准确命令和预期产物。记录开始时间：</p>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>AX8860_BUILD_START_EPOCH=$(date +%s)</code></pre></div></section>
+
+<section id="full"><h2>完整编译与 AXP</h2><div class="command"><button class="copy" type="button">复制</button><pre><code>make -C "$AX8860_ROOT/build" p="$PROJECT" clean all install axp -j8</code></pre></div>
+<p>并行度由 <code>config.mak</code> 的 <code>DEFAULT_BUILD_JOBS</code>/<code>MAKE_BUILD_FLAGS</code>/<code>NINJA_BUILD_FLAGS</code> 统一透传，无需按模块手写 <code>-j64/-j32</code>。</p>
+<h3>ROOTFS_FLAVOR</h3><p>以下默认值适用于 AX8860_emmc / AX8860_ssd；X6_emmc 的 V0.9 SDK 默认 Debian，实际以工程配置为准。分步构建须保持相同选项。</p><table><thead><tr><th>值</th><th>含义</th></tr></thead><tbody>
+<tr><td>不指定 / <code>buildroot</code></td><td>AX8860 工程默认 Buildroot 根文件系统</td></tr>
+<tr><td><code>debian</code></td><td>Debian 根文件系统</td></tr>
+<tr><td><code>buildroot,debian</code></td><td>同时生成两种及各自 AXP</td></tr>
+</tbody></table>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>make -C "$AX8860_ROOT/build" p="$PROJECT" ROOTFS_FLAVOR=debian clean all install axp</code></pre></div></section>
+
+<section id="modules"><h2>单独编译模块</h2><p>8860 单模块编译不带 <code>-j</code>，并行度由 <code>config.mak</code> 统一控制。</p>
+<table><thead><tr><th>模块</th><th>目录</th><th>产出</th></tr></thead><tbody>
+<tr><td>BL1</td><td><code>boot/bl1</code></td><td>fdl + spl</td></tr>
+<tr><td>ATF</td><td><code>boot/atf</code></td><td><code>atf_bl31_signed.bin</code></td></tr>
+<tr><td>U-Boot</td><td><code>boot/uboot</code></td><td><code>u-boot_signed.bin</code></td></tr>
+<tr><td>OP-TEE</td><td><code>boot/optee</code></td><td>仅 <code>SUPPORT_OPTEE=TRUE</code></td></tr>
+<tr><td>Linux</td><td><code>kernel/linux</code></td><td><code>boot_signed.bin</code></td></tr>
+<tr><td>rootfs 重打包</td><td><code>rootfs</code></td><td>各 sparse.ext4 镜像</td></tr>
+</tbody></table>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>make -C "$AX8860_ROOT/boot/bl1"    p="$PROJECT" clean all install
+make -C "$AX8860_ROOT/boot/atf"    p="$PROJECT" clean all install
+make -C "$AX8860_ROOT/boot/uboot"  p="$PROJECT" clean all install
+make -C "$AX8860_ROOT/boot/optee"  p="$PROJECT" clean all install
+make -C "$AX8860_ROOT/kernel/linux" p="$PROJECT" clean all install</code></pre></div>
+<p>rootfs 重打包（<code>image</code> 只收集已有产物，不编译缺失依赖）：</p>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>make -C "$AX8860_ROOT/rootfs" p="$PROJECT" image
+make -C "$AX8860_ROOT/rootfs" p="$PROJECT" ROOTFS_FLAVOR=debian clean all install image</code></pre></div></section>
+
+<section id="package"><h2>打包</h2><h3>AXP</h3><div class="command"><button class="copy" type="button">复制</button><pre><code>make -C "$AX8860_ROOT/build" p="$PROJECT" axp</code></pre></div>
+<p>命名：<code>build/out/&lt;PROJECT&gt;_&lt;VERSION&gt;_&lt;时间戳&gt;_glibc.axp</code>（Debian 为 <code>&lt;PROJECT&gt;_debian_rootfs_..._glibc.axp</code>）。产物镜像在 <code>build/out/&lt;PROJECT&gt;_glibc/images/</code>。</p>
+<p>8860 中单独 <code>make axp</code> 不触发 <code>install</code>；<code>fast AXP</code> 前必须确认同一 SDK、同一 <code>PROJECT</code> 已完成全量构建。</p>
+<h3>PAC（AX8860_card）</h3><div class="command"><button class="copy" type="button">复制</button><pre><code>make -C "$AX8860_ROOT/build" p="$PROJECT" pac</code></pre></div>
+<h3>SWU（OTA A/B，仅 SUPPORT_OTA_AB=TRUE）</h3><div class="command"><button class="copy" type="button">复制</button><pre><code>make -C "$AX8860_ROOT/build" p="$PROJECT" swu</code></pre></div></section>
+
+<section id="verify"><h2>验证本次产物</h2><p>历史包可能与新包同时存在，先按修改时间排序，再与本次开始时间比较。</p>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>bash "$SKILL_DIR/scripts/find-latest-axp.sh" "$AX8860_ROOT/build/out"</code></pre></div>
+<p>助手不可用时：</p>
+<div class="command"><button class="copy" type="button">复制</button><pre><code>find "$AX8860_ROOT/build/out" -type f -name '*.axp' \
+  -printf '%T@\t%TY-%Tm-%Td %TH:%TM:%TS\t%s\t%p\n' | sort -nr</code></pre></div>
+<h3>核对候选包</h3><div class="command"><button class="copy" type="button">复制</button><pre><code>AXP_MTIME=$(stat -c %Y -- "$AXP_PATH")
+if [ "$AXP_MTIME" -ge "$AX8860_BUILD_START_EPOCH" ]; then
+  printf "created/updated during this run: yes\n"
+else
+  printf "created/updated during this run: no\n"
+fi
+stat --printf="%y\t%s bytes\t%n\n" -- "$AXP_PATH"
+sha256sum -- "$AXP_PATH"</code></pre></div>
+<table><thead><tr><th>现场</th><th>判断</th></tr></thead><tbody>
+<tr><td>退出码 0，日志有效，AXP 在本次创建或更新</td><td>产物验证通过</td></tr>
+<tr><td>打印 SUCCESS，但只有早于开始时间的 AXP</td><td>本次产物未验证，不能作为新包交付</td></tr>
+<tr><td>编译失败，目录仍有旧 AXP</td><td>编译失败；历史包不改变结果</td></tr>
+</tbody></table></section>
+
+<section id="report"><h2>结果报告与失败排查</h2><p>要求交付以下信息：</p><ol>
+<li>SDK 根目录、工程与 ROOTFS_FLAVOR。</li>
+<li>选择的 full / module / fast AXP 工作流和修改范围。</li>
+<li>准确命令及退出码。</li>
+<li>成功依据，或第一处失败 target 与错误块。</li>
+<li>AXP 绝对路径、mtime、大小及本次创建/更新判断。</li>
+<li>未验证假设及下一步。</li></ol>
+<h3>常见问题</h3>
+<details><summary>不知道 PROJECT 填什么</summary><p>先跑 <code>make -C "$AX8860_ROOT/build" plist</code>，从实际输出的 <code>AX8860_*</code> 或 <code>X6_emmc</code> 里选，不要猜。</p></details>
+<details><summary>模块编译通过，是否已生成 AXP？</summary><p>单模块 <code>clean all install</code> 只完成该组件构建安装。需要交付包时，再执行 <code>axp</code> 打包并验证产物。</p></details>
+<details><summary>make list 报未指定工程</summary><p><code>make list</code> 必须带 <code>p=$PROJECT</code>：<code>make -C build p=AX8860_emmc list</code>。</p></details>
+<details><summary>单独 make axp 会不会触发 install？</summary><p>不会。8860 中仅当命令行同时含 <code>all</code>/<code>install</code> 时 <code>axp</code> 才依赖 <code>install</code>。</p></details></section>
+
+<footer>规则来源：<a href="../SKILL.md">SKILL.md</a>、<a href="../scripts/find-latest-axp.sh">AXP 查找脚本</a>。命令中的路径和工程需按实际 SDK 设置；页面只展示命令，不执行命令。</footer></main></div><div id="toast" role="status" aria-live="polite"></div>
+<script>
+const toast = document.getElementById('toast'); let toastTimer;
+function notify(message){toast.textContent=message;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2500)}
+document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{const value=button.parentElement.querySelector('code').textContent;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();button.focus();if(!ok)throw new Error('copy')}notify('已复制命令')}catch{notify('请选中命令文本后手动复制')}}));
+document.getElementById('print').addEventListener('click',()=>window.print());
+if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){document.querySelectorAll('nav a').forEach(link=>{const active=link.hash==='#'+entry.target.id;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})}})},{rootMargin:'0px 0px -65% 0px'});document.querySelectorAll('section').forEach(section=>observer.observe(section))}
+</script></body></html>

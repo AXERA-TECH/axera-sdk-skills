@@ -1,0 +1,3 @@
+# Synthetic evaluation sample. Not captured from a board.
+app: open /dev/ax_npu failed: No such device
+app: init failed, exit 1

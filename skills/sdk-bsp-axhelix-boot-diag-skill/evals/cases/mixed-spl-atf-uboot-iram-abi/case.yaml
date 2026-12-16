@@ -1,0 +1,16 @@
+prompt: |
+  分析以下 AXHELIX 启动问题，唯一交付物是当前目录下的 out/response.txt：
+
+  1. 读取当前目录的 log.txt。
+  2. 判断问题方向（如 SPL/ATF/U-Boot 共享 IRAM 数据结构 ABI 不兼容），给出结论等级、依据和反证条件。
+  3. 将诊断报告写入 out/response.txt，至少包含「故障阶段」「结论等级」「依据」「下一步」。
+  4. 不要读其他文件、不要搜索、不要交互提问。先创建 out 目录并保存报告；成功后在对话中用一句话确认已写入 out/response.txt，不要重复报告正文。
+
+  客户问题：
+  设备只单独升级了 ATF 和 U-Boot 后在 BL31 阶段 panic，补刷同一套编译生成的 SPL 后恢复。可以确认原因吗？日志见 log.txt。
+expect:
+  files:
+    - path: out/response.txt
+      exists: true
+      min_bytes: 50
+  assert: assert.sh

@@ -1,72 +1,17 @@
-# 把 phyaddr 反查到 owner：proc 节点与用户态 API（Phase 3）
+# proc 与 API：关联地址、引用和生命周期
 
-拿到 Phase 2 的 `phyaddr`（或 `BlockId`）后，这一步确定**这块内存到底是谁的**。owner 对不上释放者，就是跨所有权释放的铁证。
+CMM 节点 `/proc/ax_proc/mem_cmm_info`，Pool 节点 `/proc/ax_proc/pool`。先检查节点是否存在，版本差异见 [平台表](platform-compatibility.md)。CMM 实现在 `kernel/osdrv/private_drv/sys/cmm/src/ax_cmm_mem.c`，打印格式见 `cmm/include/osal_mmz.h`。
 
-## 一、CMM proc 节点（最直接）
+通过物理地址及块大小定位块，区间使用 `[start, start + size)`；不要把末地址误认作下一块。name/token 是申请时的命名线索，不是强制所有权校验。结合复现前快照、申请调用和释放线程确认；事后地址可能已重用，查不到记录不能还原历史 owner。
 
-CMM 驱动（`kernel/osdrv/private_drv/sys/cmm/src/ax_cmm_proc_show.c`）会把每个分区、每个 block 打印出来。**每个 block 都带起止物理地址、大小和 `name`（即 `MemAlloc` 时传的 token = owner）。**
+| API | 能力与限制 |
+|---|---|
+| AX_SYS_MemGetBlockInfoByPhy | 返回缓存类型、相应虚拟地址和偏移后剩余大小；不返回 owner/token，不是全局 Pool 查询 |
+| AX_SYS_MemGetBlockInfoByVirt | 在对应管理上下文反查地址/类型，不能证明释放权限 |
+| AX_SYS_MemGetPartitionInfo | 查看分区布局 |
+| AX_SYS_MemQueryStatus | 查看总量/已用等状态，需多次采样判断趋势 |
+| AX_SYS_MemGetMaxFreeRegionInfo | 辅助判断连续空间，结合申请分区、大小和对齐 |
 
-打印格式（见 `kernel/osdrv/private_drv/sys/cmm/include/osal_mmz.h`，字段以实际版本为准）：
-```
-+---PARTITION: Phys(0x43200000, 0x47E00000), Size=78MB, NAME="anonymous" ...
-   |-Block:  phys(0x46208200, 0x46308200), cache=..., length=1024KB,  name="qsvideo"
-                    ▲起址              ▲止址                              ▲owner token
-```
+MemGetBlockInfoByPhy 的大小输出在 615 是 AX_U32，在 8860 是 AX_U64；按头文件声明变量，禁止用指针强转掩盖宽度差异。查询失败也可能是上下文不管理该地址，不能直接诊断为重复释放。
 
-用法（**节点名以实际为准**，不同版本可能是 `mem_cmm_info` / `ax_mem_info` / `cmm` 等，先 `ls` 找）：
-```bash
-ls /proc/ax_proc/                       # 找到 CMM 信息节点
-cat /proc/ax_proc/mem_cmm_info          # 列出所有 partition/block: phyaddr/size/token
-echo 'mem_cmm_info 1' > /proc/ax_proc/mem_cmm_info   # (可选) 开启用量调试:扫描 unused marker、使用率
-```
-
-**判读**：把 Phase 2 记下的 `phyaddr` 落进某个 block 的 `[起址, 止址]` 区间，看它的 `name=`：
-- owner 是 **IVPS / pool / 某底层模块**，而**释放它的是应用线程** → 跨所有权释放，指向应用错误 `MemFree`（标杆案例即此）。
-- 建议**复现前先 dump 一份**（挂死后往往取不到），作为对照基线。
-
-> 前提：`MemAlloc` 时 token 要有辨识度（模块名），否则 proc 里全是 `null`/`anonymous`，反查会很吃力。见 `fix-and-prevention.md` 的 token 规范。
-
-## 二、用户态查询 API（在代码里现场反查）
-
-来自 `header/external/ax_sys_api.h`（签名以实际版本为准）：
-
-| API | 作用 | 诊断用途 |
-|---|---|---|
-| `AX_SYS_MemGetBlockInfoByPhy(phyaddr, &memType, &virAddr, &blockSize)` | 按**物理地址**查内存类型/虚拟地址/块大小 | **释放前确认**"这块到底是不是有效 CMM block、多大、什么类型"，不确定就别 `MemFree` |
-| `AX_SYS_MemGetBlockInfoByVirt(virAddr, &phyaddr, &memType)` | 按**虚拟地址**反查物理地址/类型 | 手里只有 virAddr 时定位 |
-| `AX_SYS_MemGetPartitionInfo(&partInfo)` | 查 CMM 分区布局 | 判断某地址落在哪个分区 |
-| `AX_SYS_MemQueryStatus(&cmmStatus)` | 查 CMM 总量/已用/剩余 | 辅助判断是否泄漏 |
-| `AX_SYS_MemGetMaxFreeRegionInfo(&phyaddr, &size)` | 查最大连续空闲区 | 判断碎片/耗尽 |
-
-## 三、VB / Mempool 节点状态判读（诊断 NOBUF / 块泄漏）
-
-针对运行中无码流、断流、起流失败但不是物理内存不足的场景，排查 `/proc/ax_proc/mempool`：
-
-```bash
-cat /proc/ax_proc/mempool
-```
-
-打印格式示例：
-```text
-PoolId  Partition  PhysAddr    MetaSize  BlkSize  BlkCnt  FreeCnt  MinFreeCnt
-0       anonymous  0x4390C000  4096      3833856  5       0        0
-
-Index  BlockId     VIN  IVPS  VO  VENC  USER  ReqSize
-0      0x5E000000  1    0     0   0     0     3576960
-1      0x5E000001  0    0     1   0     0     3576960
-2      0x5E000002  0    0     1   0     0     3833856
-3      0x5E000003  0    0     1   0     0     737280
-4      0x5E000004  0    0     1   0     0     3833856
-```
-
-**判读规则**：
-1. **看 `FreeCnt`**：为 0 且 `MinFreeCnt=0` 表示池中可用 Buffer 已耗尽。
-2. **看引用计数矩阵（Ref Matrix）**：
-   - 正常流转时各列应该在 0 和 1 间跳变；
-   - 若发现大部分块卡在某单列（如上例 `VO: 1` 占了 4 个块），说明该模块在特定路径（如切分辨率/去使能）存在引用计数泄漏（未执行 `decref`）。
-
-## 四、把结论接到 Phase 4 或内存定界结论
-
-- owner 明确不是释放方 → 直接进 Phase 4 审调用配对，基本可判"错误释放"。
-- owner 就是释放方本人 → 说明不是跨所有权释放，转向"重复释放/释放后使用"或其它诊断路径。
-- 若 `FreeCnt=0` 且有引用积压 → 转 `references/nomem-diagnosis.md` 判定为 VB 耗尽/泄漏。
+Pool 输出按表头识别 PoolId、BlkSize、BlkCnt、FreeCnt、MinFreeCnt、各模块引用及 ReqSize。8860 有更多模块列，VIN 列不代表存在 VIN 实现。FreeCnt=0 只说明当前无空闲块；MinFreeCnt 是历史最低值。引用计数可大于 1；只有结合多次采样、应归还的时机和代码才可判断泄漏。转 [内存定界](nomem-diagnosis.md)。

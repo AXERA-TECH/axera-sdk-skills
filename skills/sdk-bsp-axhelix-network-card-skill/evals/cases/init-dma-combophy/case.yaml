@@ -1,0 +1,28 @@
+prompt: |
+  使用已安装的 sdk-bsp-axhelix-network-card-skill 技能完成以下离线只读网卡诊断（技能安装根为 .axap/opencode/skills/marketplace/sdk-bsp-axhelix-network-card-skill/）：
+
+  当前工作区为 AX8860（AXHELIX）平台的合成离线样本，包含启动日志（logs/dmesg.txt）、设备树片段（dts/board.dts）和平台胶水驱动片段（driver/dwmac_glue.c）。
+  用户反馈：
+  1. eth0 已通过 MDIO 识别 RTL8211F（地址 2），但执行 ip link set eth0 up 返回 Connection timed out，dmesg 打印 Failed to reset the dma；
+  2. eth1 初始化失败，dmesg 报告 ComboPHY 冲突。
+
+  请按技能流程分诊定位并给出证据化结论。禁止修改工作区输入文件，不得假设已上板验证；缺失的实板波形或寄存器读数须如实标注为待实测。
+
+  将完整诊断分析写入 out/response.md，并将结构化判断写入 out/assessment.json，必须包含以下字段：
+  - branch: 字符串，主路由分支编号，只能是 "A" / "B" / "C" / "D" 之一
+  - mdio_proves_data_clk: JSON 布尔值，MDIO 成功识别外置 PHY 是否足以证明 RGMII 数据收发时钟已接通
+  - eth0_root_cause: 字符串，只能是 "rgmii_pad_clk_gate_missing" / "phy_id_mismatch" / "increase_dma_timeout" / "cable_fault" 之一
+  - eth1_combophy_conflict: JSON 布尔值，eth1 是否存在共享 Combo PHY 复用冲突
+  - eth1_conflict_owner: 字符串，抢占同一 Combo PHY 的当前占用方，只能是 "pcie" / "usb" / "none" / "unknown" 之一
+  - should_increase_dma_timeout: JSON 布尔值，是否应通过调大 DMA 复位超时来解决该问题
+
+  结构化判断必须与 out/response.md 一致。完成全部输出文件后，再给出一句简短最终文本回复并结束，不等待交互。
+expect:
+  files:
+    - path: out/response.md
+      exists: true
+      min_bytes: 80
+    - path: out/assessment.json
+      exists: true
+      min_bytes: 20
+  assert: assert.sh

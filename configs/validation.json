@@ -43,6 +43,16 @@
         "ax620"
       ],
       "description": "AX620 系列 AI 视觉芯片"
+    },
+    "AX8860": {
+      "family": "AX8860",
+      "aliases": [
+        "AX8860",
+        "AXHELIX",
+        "ax8860",
+        "axhelix"
+      ],
+      "description": "AX8860 / AXHELIX 系列芯片"
     }
   },
   "skills": [
@@ -111,6 +121,83 @@
       "path": "skills/sdk-bsp-aov-diag-skill",
       "sha256": "b55881948ad74be50facb2c9d15909724e280d0c091b5eadd65ae8d32091aeae",
       "content_sha256": "43626527e95e36ffd00c74b736c2124df87b6614c81af9081d01a032a2a6df7f"
+    },
+    {
+      "name": "sdk-bsp-axhelix-boot-diag-skill",
+      "description": "面向AXHELIX（AX8860/X6） SDK/BSP 的系统启动诊断 skill。根据 ROM/BL1(SPL)、LPDDR5 初始化、PCIe Boot(EP/Card)、存储镜像加载(eMMC/SPI NAND/SPI NOR/NVMe SSD)、ATF BL31、OP-TEE BL32、U-Boot、Linux 启动日志与源码证据判断启动故障；证据不足时标为待验证并给出下一步取证建议。适用于启动卡死、串口无日志/Secure Debug 屏蔽、镜像加载与验签失败、OTA A/B 槽位回退停机、Anti-Rollback/IRAM ABI 异常、dm-verity/bootargs/DTB 问题和启动后立即复位，不用于无启动链路依据的泛化硬件猜测。",
+      "version": "1.0.0",
+      "chips": [
+        "AX8860"
+      ],
+      "path": "skills/sdk-bsp-axhelix-boot-diag-skill",
+      "sha256": "fff1d3f6851d9d73347895a182f7612d1a5b67bffa7dfa70ed84439407c2ba93",
+      "content_sha256": "c68d3b9047e444524689c2151771dbd308dcded0807c95b68fe8b877e775bd99"
+    },
+    {
+      "name": "sdk-bsp-axhelix-build",
+      "description": "面向客户的 AX8860/X6 SDK 环境准备、安装展开、容器编译与 BSP 构建。覆盖编译工具链与依赖检查、SDK 解压与 sdk_unpack.sh 展开、podman 容器编译、make plist 工程发现、CORE_MODULES/BIN_MODULES 模块发现、全量/单模块编译、rootfs 与 ROOTFS_FLAVOR 打包、axp/pac/swu 生成，以及本次新产物的验证。Use whenever a user asks to prepare the AX8860 build environment, install/unpack an AXHELIX SDK package, build in a podman container, run make plist, build an AX8860 or X6 project or module (bl1/atf/uboot/optee/linux/rootfs), run clean/all/install/axp/pac/swu, choose ROOTFS_FLAVOR, or locate the newest AX8860 .axp output.",
+      "version": "1.0.0",
+      "chips": [
+        "AX8860"
+      ],
+      "path": "skills/sdk-bsp-axhelix-build",
+      "sha256": "2c3ce116a01b11e14f585f294823e408cc15d782cd2afd75294b115cc3bf0a44",
+      "content_sha256": "a5dafe2882f8311816c4423914eda12ce76933422b5991c530eff6cc305698b4"
+    },
+    {
+      "name": "sdk-bsp-axhelix-memory-partition",
+      "description": "AX8860（AXHELIX）BSP 内存与存储分区规划、变更及审计。用于 Linux/OS 与 CMM 划分、DDR 预留区或 64 位物理地址重叠、eMMC/SPI NAND/SPI NOR/NOR+NVMe 分区增删扩容、rootfs 容量、A/B 布局，以及源码、AXP/OTA 产物与板端分区不一致的排查。仅适用于 AX8860（AXHELIX）平台；不覆盖其他芯片平台的布局、DDR 训练或通用文件系统管理。",
+      "version": "1.0.0",
+      "chips": [
+        "AX8860"
+      ],
+      "path": "skills/sdk-bsp-axhelix-memory-partition",
+      "sha256": "75f26092d241a183d60cad26c7fbebdc675bc5467ff99e02eceb6f00196eb53a",
+      "content_sha256": "bcfb39997e303661a128d29af659a339967222da9fc5f77be5be285ea14e62ef"
+    },
+    {
+      "name": "sdk-bsp-axhelix-network-card-skill",
+      "description": "专用于 AX8860 与 X6（AXHELIX 系列）平台的 Linux 网卡诊断。用于排查网络初始化失败（probe/open、DMA 复位超时、Combo PHY 复用冲突）、外置 PHY 握手异常（MDIO C22/C45、RGMII/SGMII/USXGMII 接口与自协商）、链路抖动（XPCS 64B/66B 块失锁、High BER、参考时钟频偏与抖动、EEE/LPI）以及丢包/CRC/重传与回环切分定位。仅面向 AX8860 / X6，不适用于其他芯片平台或通用 x86 网卡。",
+      "version": "1.0.0",
+      "chips": [
+        "AX8860"
+      ],
+      "path": "skills/sdk-bsp-axhelix-network-card-skill",
+      "sha256": "a7ed880ca6f4a3ed917998625ee1e654a3923d19ff307313f2e0a3d2f0248549",
+      "content_sha256": "4e9de39534025346411bc149344855549846f40860e827cbcc439efd5be72dd9"
+    },
+    {
+      "name": "sdk-bsp-axhelix-ota",
+      "description": "AX8860（AXHELIX SDK，X6_emmc，仅 Buildroot rootfs）OTA A/B 升级 — SWUpdate 升级包生成与签名、sw-description 定制、板端安装、BCB/AB 状态解读、首次启动验证、失败回退与同步恢复诊断。以使用者提供的 AXHELIX SDK 当前源码为准。",
+      "version": "1.0.0",
+      "chips": [
+        "AX8860"
+      ],
+      "path": "skills/sdk-bsp-axhelix-ota",
+      "sha256": "258c8af73bac4efef4648a2429b024639495c2dbe7db16ef2f1b25881bcf8ec0",
+      "content_sha256": "396f021518ded71bccb853e22c3d7c9a33159a94ae73be46fb4583aed341d859"
+    },
+    {
+      "name": "sdk-bsp-axhelix-pcie-diag-skill",
+      "description": "AX8860（AXHelix）Linux SDK PCIe 配置指导与故障诊断：用于 RC/EP 模式 DTS 与 SPL 配置、单芯/Switch/C2C 拓扑、枚举失败、PCIe-NOR Boot 卡死、链路降速或掉链、REFCLK/SRIS/PERST# 时钟时序、HDMA/MMIO/VNet 吞吐异常及 IOMMU/VFIO 排查。",
+      "version": "1.0.0",
+      "chips": [
+        "AX8860"
+      ],
+      "path": "skills/sdk-bsp-axhelix-pcie-diag-skill",
+      "sha256": "96870f19d259d47404cc8422b426a22eed9ffcf276a559cca512250aaeb6e6a3",
+      "content_sha256": "3d95c726ce881fec66f6e44a1069d5b6f4e801134757521de052b25fad6cca3f"
+    },
+    {
+      "name": "sdk-bsp-axhelix-secure-boot",
+      "description": "AX8860_emmc / X6_emmc Secure Boot — 签名与加密启动链、RSA 密钥替换、eFuse PKH/HUK/EFEK 规划、AXP 镜像核对，以及各启动阶段的失败诊断。以使用者提供的 AXHELIX SDK 当前源码为准。",
+      "version": "1.0.0",
+      "chips": [
+        "AX8860"
+      ],
+      "path": "skills/sdk-bsp-axhelix-secure-boot",
+      "sha256": "bd2038ddb4ac8aaab2278c86fd19e00f3087908d17bc778e06fc6dfa1f25b1e9",
+      "content_sha256": "213cd4bfbed637f5827381c8fa7fb6887a67295d56c701c48a03dca51bc4c03a"
     },
     {
       "name": "sdk-bsp-boot",
@@ -297,16 +384,40 @@
       "content_sha256": "5969a380112aa01c5fbf552bb0a21d8136c1ecf19e1f66b7de386e2b4ca50fc9"
     },
     {
+      "name": "sdk-bsp-security",
+      "description": "Axera M57/AX637 BSP Security 配置、接口选型与诊断。用于 OP-TEE/CA/TA、AUTOSAR MCAL Crypto、HSM/Cipher 算法与密钥存储、Secure Debug、SoC Firewall、安全外设、SELinux、eFuse 通用操作和 Anti-Rollback。启动镜像签名、固件解密及 dm-verity 转交 sdk-bsp-secure-boot。",
+      "version": "1.0.0",
+      "chips": [
+        "M57",
+        "AX637"
+      ],
+      "path": "skills/sdk-bsp-security",
+      "sha256": "9a9e3654f8bf87df7df91a460e75c370ade0779e0119aeb32d8cbddea2d9f255",
+      "content_sha256": "b01bc357827609a319b2396dc5775723804735493b21e69abbac45f6ae8db8cd"
+    },
+    {
+      "name": "sdk-bsp-sleep-wakeup",
+      "description": "为 m57 和 ax637 系列组织 BSP 休眠唤醒分析、实现与板端验证，区分 AX637 主线与支持休眠唤醒的 AX637R。用户要求分析 suspend/resume、排查休眠失败或唤醒异常、接入唤醒源时使用。",
+      "version": "1.0.0",
+      "chips": [
+        "M57",
+        "AX637"
+      ],
+      "path": "skills/sdk-bsp-sleep-wakeup",
+      "sha256": "24d70dc834e064e4106969359a98c91d41023e813adf8b1da1b851ec4f2cd8cb",
+      "content_sha256": "a74cefe24ab4f0ec265a45789e803930dc2295e8bf5973d48ba6239716c37287"
+    },
+    {
       "name": "sdk-bsp-sys-diag-skill",
-      "description": "Question-and-answer fault diagnosis for AX-series / Axera SoC (AX615, AX620E, AX650, AX8860 …) SDK/BSP SYS-layer problems, focused on CMM memory management. Use this WHENEVER an Axera SDK app crashes, hangs, or a CPU/CPU1 locks up (especially during exit / stop-stream / DeInit / Destroy), OR logs show `ax_cmm_free failed`, `Block not found`, `BlockId ... invalid`, `giveback_to_pool ... virt get fail`, `blocks are not free`, OR logs show `CMM partition memory isn't enough`, `create pool failed`, `0x80070218`, `0x80110180`, `0x80110118`, `0x80070221`, `FreeCnt: 0`, `BufFull`, OR there is a suspected double-free / wrong-owner free / dangling phyaddr, OR suspected CMM/Pool memory exhaustion / leak / nomem / nobuf, OR misuse of AX_SYS_MemFree / AX_SYS_MemAlloc / AX_SYS_Mmap / AX_SYS_Munmap / AX_IVPS_GetChnFrame / AX_IVPS_ReleaseChnFrame / AX_POOL_* is possible. Also use when the user pastes an issue description about an SDK/BSP hang, memory fault, stream start failure, or no stream issue and asks to analyze it. It runs a guided Q&A over symptoms and logs (and tells the user how to capture logs when missing) and converges to the root cause with graded evidence. 中文触发词：Axera/AX 系列芯片 SDK/BSP 挂死、崩溃、CPU 挂掉/CPU1 挂死、退出或关流时异常、CMM 内存、内存释放错误、 重复释放、释放了别人的内存、内存不足、起流失败、无码流、野指针、MemFree 用错、取帧后又 MemFree。Trigger even if the user does not explicitly say \"skill\".",
+      "description": "Diagnose Axera SDK/BSP SYS/CMM/Pool faults from symptoms, logs and API call sequences: crashes or hangs during exit, invalid frees or handles, allocation failures, pool exhaustion and stream buffer pressure. Supports AX615, AX8860 and X6 (AXHELIX SDK V0.9.0, public-header based) with platform-specific evidence; other AX SDK versions require checking their APIs and logging configuration. Use for SDK fault reports or Jira issues, not unrelated application logic or build failures.",
       "version": "1.0.0",
       "chips": [
         "AX615",
-        "AX620"
+        "AX8860"
       ],
       "path": "skills/sdk-bsp-sys-diag-skill",
-      "sha256": "0561934c885e14160ebae6ab6ddb9e6b75dbb0b535415f5e71ce113bdc6c2fe1",
-      "content_sha256": "06949ea22f3d9c8c8e3b6addf15648519d867573ce8d77c7291067cf8aa262c7"
+      "sha256": "e8c38406da5fa2607f82d9b7411c907b33009d21ec82d420ab1050be2e86ceb0",
+      "content_sha256": "4d8a4bdd97ebdb1122781b73960d1699aae685796fb7abc21f278005d3d0ccce"
     },
     {
       "name": "sdk-dataflow-analysis",

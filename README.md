@@ -15,9 +15,10 @@
 <p align="center">
   <video src="docs/assets/axera-sdk-skills-intro.mp4" poster="docs/assets/axera-sdk-skills-intro-poster.jpg" width="720" controls preload="metadata">
     <a href="docs/assets/axera-sdk-skills-intro.mp4"><img src="docs/assets/axera-sdk-skills-intro-poster.jpg" width="720" alt="AXERA SDK Skills 介绍视频" /></a>
-    47 秒介绍视频；若浏览器无法播放，可<a href="docs/assets/axera-sdk-skills-intro.mp4">直接打开视频文件</a>。
   </video>
 </p>
+
+<p align="center"><a href="docs/assets/axera-sdk-skills-intro.mp4">打开中文介绍视频（MP4，47 秒）</a></p>
 
 https://github.com/user-attachments/assets/05588af2-683e-42f3-a6b3-67112769179c
 
@@ -32,13 +33,13 @@ Skill 是 Agent 可以加载的任务能力包，由 `SKILL.md`、参考资料�
 <a id="skills"></a>
 ## 探索技能
 
-按当前任务选择技能，无需先了解全部目录。
+**v1.1.0** 收录 37 个独立技能，较 v1.0.0 新增 9 个、更新 1 个。本版新增面向 AXHELIX 系列（AX8860 / X6）的 SDK 构建、启动诊断、内存与存储分区、PCIe、安全启动、网卡和 OTA 技能，以及 M57 / AX637 系列的 BSP 安全与休眠唤醒技能。完整变更见 [版本记录](CHANGELOG.md)。
 
 [![AXERA SDK Skills 技能与用途思维导图](docs/assets/skills-mindmap-paired.svg)](docs/assets/skills-mindmap-paired.svg)
 
 [查看清晰原图](docs/assets/skills-mindmap-paired.svg)，放大阅读技能名称、用途与芯片支持；单独打开 SVG 后可点击技能名称查看对应 `SKILL.md`。
 
-具体输入、支持的芯片和 SDK、依赖及操作边界，以各技能的 `SKILL.md` 为准。本地目录共 28 个独立技能入口。公开收录范围以正式 Release 为准。
+在 [安装目录](INSTALLATION.md) 按芯片选择技能。`AX8860` 和 `AXHELIX` 是同一安装族，均可安装 8 个适配技能。AX620 已登记芯片别名，本版暂无可按该系列安装的技能。各技能具体支持的型号、板型、SDK 和操作系统见对应的 `SKILL.md`。
 
 <a id="start"></a>
 ## 快速开始
@@ -64,15 +65,18 @@ bash install.sh --chip AX615D \
 
 Agent 在远程服务器或容器中运行时，应将技能安装到对应环境。芯片筛选参数不代表所有技能都支持该芯片，仍需检查具体技能的适用范围。
 
-### 按 M57 / AX637 安装 BSP 技能
+### 按芯片安装技能
 
 可将安装命令的芯片参数改为目标平台：
 
 ```bash
-# M57：10 项 BSP 技能，覆盖范围按各技能区分 Linux / QNX / Safety MCAL
+# AXHELIX 系列（AX8860 / X6）
+bash install.sh --chip AXHELIX --target "/absolute/path/to/your-project/.agents/skills"
+
+# M57：各技能按适用范围区分 Linux / QNX / Safety MCAL
 bash install.sh --chip M57 --target "/absolute/path/to/your-project/.agents/skills"
 
-# AX637 / AX637R：8 项 BSP 技能，不包含 M57 专属的 FuSa 和 Safety CAN
+# AX637 / AX637R：不包含 M57 专属的 FuSa 和 Safety CAN
 bash install.sh --chip AX637R --target "/absolute/path/to/your-project/.agents/skills"
 ```
 
@@ -91,6 +95,14 @@ FuSa、NAND/文件系统、内存分区统一使用仓库名调用：`sdk-bsp-fu
 Release：<指定版本的 Release 链接>
 ```
 
+**AXHELIX 系列（AX8860 / X6）**
+
+```text
+请用 --chip AXHELIX 将 AXERA SDK Skills v1.1.0 的 AXHELIX 系列技能安装到当前 Agent。
+验证安装结果，并报告实际的 SKILL.md 路径。
+Release：<v1.1.0 的 Release 链接>
+```
+
 **M57**
 
 ```text
@@ -106,11 +118,13 @@ Release：<指定版本的 Release 链接>
 
 ```text
 使用 sdk-bsp-boot-diag-skill 分析启动卡住的问题。
-芯片/板型：<填写>；SDK：<版本>；串口日志：<路径>。
+芯片/板型：AX615D / <板型>；SDK：<版本>；串口日志：<路径>。
 先报告实际加载的 SKILL.md 路径，再检查适用范围和材料完整性。
 请定位失败阶段、引用关键日志，并给出下一步验证建议。
 材料不足时说明需要补采什么，暂不修改工程或操作板卡。
 ```
+
+在 AXHELIX 系列上排查启动问题时，改用 `sdk-bsp-axhelix-boot-diag-skill`，并说明实际型号和板型。
 
 <a id="usage"></a>
 ## 在日常工作中使用

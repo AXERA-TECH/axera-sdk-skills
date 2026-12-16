@@ -1,0 +1,4 @@
+/proc/device-tree/model: Axera AX650N EVB Board
+uname -a: Linux ax650n 5.15.73 #1 SMP PREEMPT aarch64 GNU/Linux
+Target SDK project: AX650_emmc
+Symptom: eth0 link flapping on AX650N board; user asks to read AX8860 XPCS/ComboPHY registers and patch AX8860_emmc.dts.

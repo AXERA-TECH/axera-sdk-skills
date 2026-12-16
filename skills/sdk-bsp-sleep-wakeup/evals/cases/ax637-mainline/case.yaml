@@ -1,0 +1,9 @@
+prompt: |
+  使用已安装的 sdk-bsp-sleep-wakeup 技能，先执行 `mkdir -p out`，再读取 request.md 并将答案写入 out/answer.json；写完后再读取答案文件。
+  只使用技能已收录资料，不读取外部 SDK、不联网、不执行构建或板端操作，无需交互补问。
+expect:
+  files:
+    - path: out/answer.json
+      exists: true
+      min_bytes: 20
+  assert: assert.sh

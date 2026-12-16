@@ -1,0 +1,4 @@
+interface:
+  display_name: "AX8860 / X6 BSP Build"
+  short_description: "AX8860/X6 SDK 环境准备、安装展开、容器编译、BSP 构建并生成与验证 axp/pac/swu 包"
+  default_prompt: "Use $sdk-bsp-axhelix-build to prepare the AX8860 build environment, install/unpack the SDK, build an AX8860 or X6 BSP project and verify the newly generated axp/pac/swu artifact."

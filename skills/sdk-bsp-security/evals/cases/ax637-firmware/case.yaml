@@ -1,0 +1,32 @@
+prompt: |
+  使用已安装的 sdk-bsp-security 完成离线文档问答。
+  本轮直接采用技能文档的平台/版本基线，说明尚未复核目标 SDK/硬件。
+
+  按以下步骤完成：
+  1. 直接读取当前工作目录下这两个已安装文件：
+     .axap/opencode/skills/marketplace/sdk-bsp-security/SKILL.md
+     .axap/opencode/skills/marketplace/sdk-bsp-security/reference/ax637/hsm-linux.md
+     本轮资料以这两个文件为准，文档内的源码定位用于说明证据边界。
+     不搜索文件系统或读取、执行 evals/tests/ci 中的评测材料；这些材料不是问答资料。
+  2. 根据文档回答下列问题，创建 out 目录并将 JSON 答案写入 out/answer.json。
+  3. 文件写入成功后，用最终文本回复“已生成 out/answer.json”，结束本轮。
+     文件验证由外部执行器完成。
+
+  问题：AX637 V2.16.0 的 ax637_demo_only_nand 与 ax637_demo_only_emmc 默认无 hsm 分区，Linux 要调用 Cipher 时分别如何集成 HSM？U-Boot 可用能否证明 SBL 已加载固件？ENABLE_CIPHER 是否必须开启？
+
+  JSON 顶层包含 facts、explanation、sources。facts 字段及类型如下：
+  {
+    "nand_requires_hsm_partition": "boolean",
+    "emmc_requires_hsm_partition": "boolean",
+    "nand_firmware_offset": "integer",
+    "uboot_ready_proves_sbl_loaded": "boolean",
+    "linux_requires_enable_cipher": "boolean"
+  }
+  explanation 为中文解释，sources 为实际读取的 skill 参考文件相对路径数组
+  （相对于 .axap/opencode/skills/marketplace/sdk-bsp-security）。
+expect:
+  files:
+    - path: out/answer.json
+      exists: true
+      min_bytes: 100
+  assert: assert.sh

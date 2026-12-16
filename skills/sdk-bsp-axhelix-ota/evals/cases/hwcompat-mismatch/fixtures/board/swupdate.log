@@ -1,0 +1,4 @@
+# Synthetic evaluation sample. Not captured from a board.
+[TRACE] : SWUPDATE running :  [check_hw_compatibility] : Hardware X6 Revision: 2.0
+[ERROR] : SWUPDATE failed [0] ERROR core/stream_interface.c : SW not compatible with hardware
+[ERROR] : SWUPDATE failed [1] Image invalid or corrupted. Not installing ...

@@ -1,0 +1,15 @@
+# 只读展开（示意）
+PROJECT=AX8860_emmc
+ARCH=arm64
+LIBC=glibc
+FLASH_TYPE=emmc
+SYS_DRAM_BASE=0x4000000000
+SYS_DRAM_SIZE=0x1000000000
+SYS_DRAM_SIZE_L2=0x2000000000
+OS_MEM_SIZE=16384
+OS_MEM_SIZE_L2=65536
+ADAPTIVE_MEM_SIZE=1024
+CMM_POOL_PARAM=adaptive,0,0x4400000000,1024M:anonymous,0,0x4440000000,48128M
+CMM_POOL_PARAM_L2=adaptive,0,0x5000000000,1024M:anonymous,0,0x5040000000,64512M
+KERNEL_BOOTARGS=mem=16384M movable_node memhp_default_state=online_movable memory_hotplug.memmap_on_memory=1 cmmpool=adaptive,0,0x4400000000,1024M:anonymous,0,0x4440000000,48128M console=ttyS0,115200n8
+KERNEL_BOOTARGS_L2=mem=65536M movable_node memhp_default_state=online_movable memory_hotplug.memmap_on_memory=1 cmmpool=adaptive,0,0x5000000000,1024M:anonymous,0,0x5040000000,64512M console=ttyS0,115200n8

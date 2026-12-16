@@ -1,0 +1,8 @@
+flash_type = 4
+The system boot from eMMC
+axhelix_ddr_init completed!
+romcode_slot is 0x0
+Misaligned slot choice between Main and romcode (expected '1', found '0')
+Loop slot1 to limit 255, so stop boot and wait for troubleshooting
+Boot Slot: Unknown
+android_ab_manage failed: -16, WDT disabled, halt

@@ -1,0 +1,11 @@
+[    1.842110] axera-pcie 2e000000.pcie: acquiring shared ComboPHY lane (combophy0)
+[    1.843005] axera-combophy: combophy0 acquired by pcie
+[    2.104321] dwxgmac-axera 28200000.ethernet eth0: PHY [stmmac-0:02] driver [RTL8211F Gigabit Ethernet] (irq=POLL)
+[    2.106880] dwxgmac-axera 28200000.ethernet eth0: emac clock/reset configured, bus=0 phy-mode=rgmii-id
+[    2.210445] dwxgmac-axera 2d0c0000.ethernet: prepare Combo PHY for interface=usxgmii
+[    2.210512] axera-combophy: ComboPHY is owned by another function
+[    2.210590] dwxgmac-axera 2d0c0000.ethernet: failed to initialize Combo PMA: -16
+[    2.210644] dwxgmac-axera 2d0c0000.ethernet: probe with driver dwmac-axera failed with error -16
+[   12.401200] dwxgmac-axera 28200000.ethernet eth0: Register MEM_TYPE_PAGE_POOL RxQ-0
+[   12.502840] dwxgmac-axera 28200000.ethernet eth0: Failed to reset the dma
+[   12.502910] dwxgmac-axera 28200000.ethernet eth0: stmmac_open: DMA initialization failed (-110)

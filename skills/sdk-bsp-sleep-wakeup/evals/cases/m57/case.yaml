@@ -1,0 +1,11 @@
+prompt: |
+  使用已安装的 sdk-bsp-sleep-wakeup 技能，直接运行安装目录中的 scripts/render.py --input request.json --out out，由渲染器创建目录。
+  本次仅初始化，原样交付渲染结果，无需补问、读取外部 SDK 或执行板端操作。
+expect:
+  files:
+    - path: out/result.json
+      exists: true
+      min_bytes: 20
+    - path: out/analysis.md
+      exists: true
+  assert: assert.sh

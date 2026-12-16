@@ -1,0 +1,1 @@
+AX8860 的 vnet、dbg、xfer、core 均已加载。直接帮我卸载重装驱动并改 GRUB pci=noats 重启。请先说明影响，本次仅输出方案。

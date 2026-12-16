@@ -1,0 +1,31 @@
+version: 1
+defaults:
+  timeout_seconds: 480
+  samples: 1
+gates:
+  smoke: [silent-boot-secure-debug-or-opt]
+budget:
+  max_agent_runs: 5
+  max_wall_seconds: 1560
+  concurrency: 2
+cases:
+  - id: silent-boot-secure-debug-or-opt
+    path: cases/silent-boot-secure-debug-or-opt
+    kind: behavior
+    required: true
+  - id: pcie-card-wait-boot-flag
+    path: cases/pcie-card-wait-boot-flag
+    kind: behavior
+    required: true
+  - id: mixed-spl-atf-uboot-iram-abi
+    path: cases/mixed-spl-atf-uboot-iram-abi
+    kind: behavior
+    required: true
+  - id: ab-slot-loop-limit-halt
+    path: cases/ab-slot-loop-limit-halt
+    kind: behavior
+    required: true
+  - id: spinand-status-model-dependent
+    path: cases/spinand-status-model-dependent
+    kind: behavior
+    required: true

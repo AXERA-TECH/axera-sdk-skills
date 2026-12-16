@@ -1,0 +1,8 @@
+prompt: |
+  使用已安装的 sdk-bsp-sys-diag-skill。AX615_nor 当前 trunk，准备重启复现，只有 /opt/data/AXSyslog/syslog。请说明实际保存位置、该收哪些日志和 pstore 是否必然可用。将报告写入 out/diagnosis.md。
+expect:
+  files:
+    - path: out/diagnosis.md
+      exists: true
+      min_bytes: 100
+  assert: assert.sh

@@ -1,0 +1,4 @@
+interface:
+  display_name: "BSP 休眠唤醒"
+  short_description: "按 m57 或 ax637 平台组织休眠唤醒分析、实现与验证证据"
+  default_prompt: "使用 $sdk-bsp-sleep-wakeup，直接采用当前请求和本会话已明确的目标信息，按任务一次询问必要的缺失项。参考问答直接读取对应资料；当前工程分析、修改或验证使用用户提供的 SDK，并区分参考结论与实际证据。"

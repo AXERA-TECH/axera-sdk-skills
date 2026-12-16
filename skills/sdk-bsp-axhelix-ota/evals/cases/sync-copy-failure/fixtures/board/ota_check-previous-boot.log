@@ -1,0 +1,9 @@
+# Synthetic evaluation sample. Not captured from a board.
+Functional verification passed!
+Current partition 'B' marked as bootable.
+Starting partition sync
+Starting A/B partition sync/recovery...
+    Copying /dev/link/ota_kernel_b -> /dev/link/ota_kernel
+    Copying /dev/link/ota_opt_b -> /dev/link/ota_opt
+copy_part.sh: write /dev/link/ota_opt failed
+Failed to copy partition: /usr/lib/swupdate/copy_part.sh /dev/link/opt_b /dev/link/opt

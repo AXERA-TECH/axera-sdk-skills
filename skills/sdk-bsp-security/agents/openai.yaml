@@ -1,0 +1,4 @@
+interface:
+  display_name: "Axera BSP Security"
+  short_description: "M57 平台 TEE、HSM/Cipher、安全调试、访问控制与防回滚配置和诊断"
+  default_prompt: "使用 $sdk-bsp-security，核对当前 SDK 的安全功能、API 算法支持及验证方法。"

@@ -1,0 +1,6 @@
+ls: /etc/swupdate: No such file or directory
+/usr/lib/swupdate:
+-rwxr-xr-x 1 root root  6214 axera_test.lua
+-rwxr-xr-x 1 root root   180 custom_test.sh
+-rwxr-xr-x 1 root root  9711 ota_check.lua
+-rwxr-xr-x 1 root root 15342 ota_utils.lua

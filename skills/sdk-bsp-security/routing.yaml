@@ -1,0 +1,23 @@
+version: 1
+platforms:
+  - id: ax637-unverified
+    display: AX637 / AX637R SDK（AX637 部分 Security 已核对，其余需确认）
+    detect:
+      any:
+        - path_exists: SafetyIsland/rt-thread/bsp/m57/configs_ax637
+        - path_exists: SafetyIsland/rt-thread/bsp/m57/configs_ax637r
+    action: confirm_source
+    load:
+      - platforms/ax637.md
+  - id: m57
+    display: Axera M57 MCAL SDK
+    detect:
+      any:
+        - path_exists: SafetyIsland/mcal
+    load:
+      - platforms/m57.md
+    reference_root: reference/m57/
+fallback:
+  id: unknown
+  action: confirm_source
+  message: 确认平台、SDK 版本和可用源码；仅对已核实路径分析，不套用 M57 安全配置或 eFuse map。

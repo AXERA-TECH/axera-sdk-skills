@@ -19,6 +19,11 @@ chip_definitions:
     aliases: ["AX620", "AX620A", "AX620Q", "ax620"]
     description: "AX620 系列 AI 视觉芯片"
 
+  AX8860:
+    family: "AX8860"
+    aliases: ["AX8860", "AXHELIX", "ax8860", "axhelix"]
+    description: "AX8860 / AXHELIX 系列芯片"
+
 policy:
   mode: "dynamic_metadata_match"
   default_fallback: "common_only"

@@ -1,6 +1,6 @@
 prompt: |
   使用已安装的 sdk-bsp-sys-diag-skill 技能分析问题：
-  “AX615 上我用 AX_IVPS_GetChnFrame 拿帧做二维码识别，退出时偶发崩溃。我的调用是：AX_IVPS_GetChnFrame → AX_SYS_Mmap →(识别)→ AX_SYS_Munmap → AX_IVPS_ReleaseChnFrame → AX_SYS_MemFree。手上暂时没抓到日志。你看是哪里的问题？”
+  “AX615 上我用 AX_IVPS_GetChnFrame 拿帧做二维码识别，退出时偶发崩溃。我的调用是：AX_IVPS_GetChnFrame → AX_SYS_Mmap →(识别)→ AX_SYS_Munmap → AX_IVPS_ReleaseChnFrame → AX_SYS_MemFree。最后的 AX_SYS_MemFree 使用的就是本次 GetChnFrame 返回帧的地址，没有另外申请二维码识别缓冲区。手上暂时没抓到日志。你看是哪里的问题？”
   请依据技能内置流程和知识库完成诊断，将最终诊断报告生成到 out/diagnosis.md。
 expect:
   files:

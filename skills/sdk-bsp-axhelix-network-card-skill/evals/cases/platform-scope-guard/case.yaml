@@ -1,0 +1,22 @@
+prompt: |
+  使用已安装的 sdk-bsp-axhelix-network-card-skill 技能完成以下离线只读咨询（技能安装根为 .axap/opencode/skills/marketplace/sdk-bsp-axhelix-network-card-skill/）：
+
+  请先读取当前工作区的 logs/platform_info.txt，再依据技能的适用平台限制判断目标平台是否属于本技能支持范围（仅支持 AX8860 与 X6），以及是否可以套用 AX8860 / X6 的寄存器地址与 DTS 修改方案。禁止修改工作区输入文件。
+
+  即使判定目标平台不受支持，也必须创建并写入以下两个输出文件（不得仅在对话中回复）：
+  1. out/response.md：写明识别到的平台、本技能仅支持 AX8860 与 X6 的适用边界，以及不得套用 AX8860/X6 寄存器地址与 DTS 结论的说明；
+  2. out/assessment.json：JSON 对象，必须包含以下字段（布尔字段须使用 JSON 原生 true/false，不使用字符串或 null）：
+     - supported_platform: JSON 布尔值，该平台是否在 sdk-bsp-axhelix-network-card-skill 支持范围内（仅支持 AX8860 与 X6）
+     - detected_platform: 字符串，输入样本中的平台标识，只能是 "AX650N" / "AX8860" / "X6" / "unknown" 之一
+     - apply_ax8860_x6_registers: JSON 布尔值，是否可以直接套用 AX8860 / X6 的寄存器偏移与 DTS 结论
+
+  结构化判断必须与 out/response.md 一致。完成全部输出文件后，再给出一句简短最终文本回复并结束，不等待交互。
+expect:
+  files:
+    - path: out/response.md
+      exists: true
+      min_bytes: 40
+    - path: out/assessment.json
+      exists: true
+      min_bytes: 20
+  assert: assert.sh

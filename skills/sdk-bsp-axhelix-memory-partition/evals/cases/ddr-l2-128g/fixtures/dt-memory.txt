@@ -1,0 +1,8 @@
+# kernel/linux/<kernel>/arch/arm64/boot/dts/axera/AX8860_emmc.dts（示意，当前基线）
+memory@4000000000 {
+    device_type = "memory";
+    reg = <0x40 0x00000000 0x10 0x00000000>;   /* 地址 0x4000000000，大小 64 GiB */
+};
+
+# U-Boot 配置
+# CONFIG_ARCH_FIXUP_FDT_MEMORY is not set

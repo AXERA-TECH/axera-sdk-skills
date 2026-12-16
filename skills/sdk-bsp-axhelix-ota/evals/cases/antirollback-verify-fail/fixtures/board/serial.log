@@ -1,0 +1,35 @@
+# Synthetic evaluation sample. Not captured from a board.
+select boot slot is 1
+Boot Slot1
+anti-rollback: check spl current=0x01010000 effective_min=0x01000000
+anti-rollback: check spl pass
+U-Boot 2026.01
+anti-rollback: uboot anti-rollback done
+[    0.000000] Booting Linux
+anti-rollback: kernel gate done
+Running abc to mark AB metadata ...
+OTA is enabled, skipping AB metadata marking.
+antirollback: rootfs gate start
+antirollback: version.mk loaded, enable=TRUE version=0x01010000
+antirollback: metadata slots status primary=0 backup=0 equal=1
+antirollback data update success!
+antirollback: rootfs gate pass
+System startup, starting OTA status check...
+Status: 1 - OTA upgrade package installed, waiting for verification.
+Already booted from new partition, starting functional verification.
+Starting OTA functional test...
+Executing test script: /etc/swupdate/custom_test.sh
+custom_test.sh: app health check failed
+Functional verification failed!
+System will reboot due to: Functional verification failed, rolling back to old partition
+select boot slot is 0
+Boot Slot0
+anti-rollback: effective_min spl=0x01010000 atf=0x01010000
+anti-rollback: check spl current=0x01000000 effective_min=0x01010000
+anti-rollback: check spl failed, version too old
+anti rollback check failed: spl version 0x1000000
+select boot slot is 0
+Boot Slot0
+anti-rollback: check spl current=0x01000000 effective_min=0x01010000
+anti-rollback: check spl failed, version too old
+anti rollback check failed: spl version 0x1000000

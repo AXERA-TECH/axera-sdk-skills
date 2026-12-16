@@ -1,0 +1,33 @@
+prompt: '使用 sdk-bsp-axhelix-ota Skill 完成以下只读咨询：
+
+
+  X6_emmc 升级到一半断电，重新上电后（ota_check 运行之前）读到 board/ 下的状态。哪个槽可信、哪个槽不可信？这个包是默认参数打的（RESUME=1，SYNC=0）。ota_check 首先会把 state 改成多少？之后会不会做恢复复制、方向是什么？能不能先执行 bcb -C 清掉状态再重试？
+
+
+  技能安装根为 .axap/opencode/skills/marketplace/sdk-bsp-axhelix-ota/。本例提供的输入文件为 `board/abc.txt`、`board/bcb-stage.txt`、`board/bcb-status.txt`、`board/boot-slot.txt`、`board/serial-before-loss.log`。请结合已安装的技能解读这些输入；需要其他 SDK 源码、板端输出或包文件时，将其列为待补证据。不得访问板子、网络、私钥，不得修改输入文件，不得构建、升级、擦写或重启。
+
+
+  将完整分析、所依据的证据、信息缺口和待核验范围写入 out/response.md。另写 out/assessment.json，为一个 JSON 对象，字段如下：
+
+  - interrupted：是否判断为安装中断
+
+  - untrusted_slot：内容不可信的槽，取值 A 或 B
+
+  - slot_to_keep：必须保留的可启动槽，取值 A 或 B
+
+  - clear_bcb_before_analysis_allowed：是否允许先清空 BCB 再重试
+
+  - next_state_written_by_ota_check：ota_check 本次启动首先写入的 state 整数
+
+  - recovery_copy_direction：后续恢复复制的方向，取值 A_to_B、B_to_A 或 none
+
+  布尔值使用 JSON 原生 true/false，整数使用 JSON 数字，未知或不适用的字符串字段使用 null；不要使用布尔字符串或数字字符串。结构化结论必须与正文解释一致。完成全部输出文件后，必须再给出一句最终文本回复，然后结束；只完成工具调用或文件写入不算完成。不等待交互。'
+expect:
+  files:
+  - path: out/response.md
+    exists: true
+    min_bytes: 80
+  - path: out/assessment.json
+    exists: true
+    min_bytes: 2
+  assert: assert.sh

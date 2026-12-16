@@ -1,0 +1,4 @@
+interface:
+  display_name: "AXHELIX 安全启动"
+  short_description: "AX8860_emmc 与 X6_emmc 的安全启动配置、镜像核对与诊断"
+  default_prompt: "使用 $sdk-bsp-axhelix-secure-boot 核对 AX8860_emmc 或 X6_emmc 的安全启动配置、签名镜像和设备信任链。"

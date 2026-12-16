@@ -1,0 +1,22 @@
+=== 30s Single-Stream Test Window (After - Before Delta) ===
+Sender MAC TX (ethtool -S):
+  mmc_tx_framecount_gb: +500000
+  tx_underflow:         +0
+
+Receiver MAC RX (ethtool -S):
+  mmc_rx_framecount_gb: +499998
+  mmc_rx_crc_error:     +0
+  mmc_rx_fifo_overflow: +0
+  rx_buf_unav_irq:      +0
+  rx_missed:            +0
+
+Receiver Softirq (/proc/net/softnet_stat CPU1 hex delta):
+  processed (col 1):    +499998
+  dropped   (col 2):    +1842
+  time_squeeze (col 3): +915
+
+Receiver CPU (steady-state mpstat -P ALL 1 5):
+  CPU1: %irq=1.1%, %soft=99.4%, %idle=0.0%
+  Other CPUs: %soft < 2%
+
+dmesg: no Link is Down or XPCS fault messages

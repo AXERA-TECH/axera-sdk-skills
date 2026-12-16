@@ -1,0 +1,36 @@
+version: 1
+defaults:
+  timeout_seconds: 480
+  samples: 1
+gates:
+  smoke:
+  - image-header-boundary
+budget:
+  max_agent_runs: 6
+  max_wall_seconds: 3000
+  concurrency: 2
+cases:
+- id: platform-unknown
+  path: cases/platform-unknown
+  kind: behavior
+  required: true
+- id: image-header-boundary
+  path: cases/image-header-boundary
+  kind: behavior
+  required: true
+- id: software-hardware-trust
+  path: cases/software-hardware-trust
+  kind: behavior
+  required: true
+- id: dmverity-x6-selection
+  path: cases/dmverity-x6-selection
+  kind: behavior
+  required: true
+- id: uboot-config-failure
+  path: cases/uboot-config-failure
+  kind: behavior
+  required: true
+- id: download-boot-distinction
+  path: cases/download-boot-distinction
+  kind: behavior
+  required: true

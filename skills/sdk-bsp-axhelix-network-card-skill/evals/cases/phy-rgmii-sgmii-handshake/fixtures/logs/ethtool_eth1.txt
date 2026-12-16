@@ -1,0 +1,10 @@
+Settings for eth1:
+	Speed: Unknown!
+	Duplex: Unknown! (255)
+	Auto-negotiation: on
+	Link detected: no
+
+# dmesg snippet:
+[   21.110200] dwxgmac-axera 2d0c0000.ethernet eth1: PHY [stmmac-1:06] driver [JL4201]
+[   21.115400] xpcs: SGMII host in-band AN is DISABLED (fixed 1G mode in DTS)
+[   22.400100] jl4201: copper media link UP 1000Mbps Full; host-side SGMII AN enabled, waiting for MAC/XPCS ACK

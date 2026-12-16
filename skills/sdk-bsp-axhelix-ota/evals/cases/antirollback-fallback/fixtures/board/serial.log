@@ -1,0 +1,9 @@
+# Synthetic evaluation sample. Not captured from a board.
+SPL: boot start
+U-Boot 2026.01
+[    0.000000] Booting Linux
+Running abc to mark AB metadata ...
+OTA is enabled, skipping AB metadata marking.
+antirollback: rootfs gate start
+antirollback: version.mk loaded, enable=TRUE version=0x01000000
+Rootfs anti-rollback check failed: /opt/bin/sample_rollback is missing or not executable

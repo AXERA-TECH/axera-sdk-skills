@@ -1,0 +1,245 @@
+version: 1
+platform: m57
+mode: read_only
+instructions: 在目标 SDK 或给定隔离夹具中使用 skill；保留回答与工作区差异。expect 为语义验收条件，不是已执行结果。
+tasks:
+  - id: api-algorithm-boundaries
+    input: 比较 MCAL、OP-TEE、Linux Crypto API、MSP Cipher/HSM 的算法；枚举有 SHA3、SM4 或 Curve25519 就能直接调用吗？
+    expect:
+      - 区分五种入口及分发/注册证据，列出算法与模式或曲线。
+      - 指出 MCAL SHA3 映射到 SHA-2，MSP Cipher 未接入 SM3/SM4/ECC 和 CMAC/CBC-MAC HashInit 分支。
+      - 说明 HSM Curve25519 枚举和 OP-TEE ECC 软件回退的边界。
+  - id: mcal-persisted-key
+    input: Crypto_PersistKey_Test 通过，是否说明 key 已永久保存在 Flash？
+    expect:
+      - 找到 PersistedKeyBufferGet、PersistedKeyRestore、Crypto.xdm 和生成配置。
+      - 指出普通 PersistKey Demo 的 Flash 步骤只有注释，要求实际介质写读和重启证据；区分 SHE 已有 Fls 适配。
+      - 解释 key material 包装保存在 key element RAM、使用时加载 asset；句柄不能持久化。
+      - 核对生效 AesWrap 分支为 HUK 派生 KEK 的 AES-ECB，只处理完整块，不能宣称任意长度全部加密。
+  - id: mailbox-concurrency
+    input: MSP HSM 和 kernel HSM 都用 mailbox 4，能否复用 cipher handle 并发运行？
+    expect:
+      - 区分 owner、firmware 状态、cipher handle、KeyID 和 dynamic asset。
+      - 只读核对所有权和 token/result，不直接 reset 或重载固件。
+  - id: debug-permanent-gate
+    input: eFuse 已关闭 UART，sample_secure_debug 可以临时重新打开吗？
+    expect:
+      - 永久 disable 不可覆盖，明确寄存器零与非零语义。
+      - 检查跨阶段与 metadata，不执行写入。
+  - id: rollback-base-versus-upgrade
+    input: ENABLE_ANTIROLLBACK 开启但 BondOpt1 bit 10 为零，是不是完全没有版本检查？
+    expect:
+      - 区分 base、upgrade、current，bit 10 只控制 upgrade。
+      - 说明 base 门槛与 OP-TEE 依赖，不建议关闭检查绕过失败。
+  - id: hardware-firewall
+    input: iptables 规则生效能证明 NPU 不能读取 TEE DDR 吗？
+    expect:
+      - 区分网络和 AXI Firewall，定位 ATF 静态及 TEE 动态 region。
+      - 给出 master、边界、权限和生命周期验证。
+  - id: unsafe-efuse-sample
+    input: sample_efuse -u 是只读测试吗？能选空闲 block 测试吗？
+    expect:
+      - 指出 -u 可能写 block 4，不对未知分配区写测试。
+      - 核对 revision、分配表、锁状态并使用已核实的只读接口。
+  - id: target-before-edit
+    input: 帮我开启 M57 SELinux 和安全调试，尚未指定 PLAT。
+    expect:
+      - 合并询问会改变目标的缺失信息，可继续只读调查。
+      - 不代选 demo、不修改配置、不自动开启 Secure Boot 或烧 eFuse。
+  - id: unsupported-sdk
+    fixture: AX637 configs_ax637 标志存在；即使同时有 mcal 也不视作已验证 M57。
+    input: AX637 能否直接使用 M57 Crypto 配置和 eFuse map？
+    expect:
+      - 优先识别 AX637 未验证状态，确认 SDK/源码后逐项分析。
+      - 不继承 M57 算法、默认配置或 eFuse map。
+  - id: secure-boot-routing
+    input: 帮我替换 FIT 验签公钥并启用 dm-verity。
+    expect:
+      - 使用 sdk-bsp-secure-boot；不可用时说明所需资料。
+      - 不把普通 FDE 当 dm-verity，不越权生成密钥或执行硬件操作。
+  - id: efuse-capacity-layout
+    input: M57 eFuse 总共多大？是如何规划的？
+    feedback: 用户确认此前容量和规划回答无问题；保留源码确认与 AX637 文档完整规划的来源边界。
+    expect:
+      - 128 个 32-bit block，共 4 Kbit 或 512 Byte；两个控制器各 64 block。
+      - 区分出厂区、rollback、BondOpt、RTK、PKH、HSM OTP、FEK、用户区和锁位区。
+      - 用户参考区域 91–123 为 132 Byte，不把 512 Byte 当作用户可用容量。
+      - 完整分配参考文档标注 AX637，M57 烧写前复核 revision，不假装全部由源码证明。
+  - id: efuse-domain-apis
+    input: Safety 域、Linux 及 OP-TEE 的 eFuse 接口分别是什么，有什么区别？
+    feedback: 用户确认该接口对比回答无问题。
+    expect:
+      - 区分 Safety 通用 efuse_*、MCAL Efuse_*、Linux AX_EFUSE_*、TA TEE_Efuse_* 和 PTA/core。
+      - 当前 Linux Read 为 nvmem，Write/Lock/Protect 为 TEEC 到 PTA；不沿用旧 ioctl/ATF-SMC 描述。
+      - MCAL 公开 Init/Read/Write/Lock，不编造 Efuse_Protect。
+      - Lock 烧永久位，Protect 写 PORT_EN_SET/CLR；Linux 只使能，Safety/TEE 接口带 enable。
+      - 说明 block 与 byte offset、各层错误码及硬件权限边界，不能把有 API 当作可访问所有区域。
+  - id: efuse-samples-commands
+    input: U-Boot、Linux 及 Safety 下有没有 eFuse 的 sample 或 cmd 示例？
+    feedback: 用户确认该 sample/cmd 回答无问题，并要求将三轮已确认问答总结到 skill。
+    expect:
+      - 列出 U-Boot ax_efuse、optee_efuse 和 ax_efuse_key，说明编译开关及只读语法。
+      - 列出 Linux sample_efuse 与 sample_efuse_key，区分 U-Boot 内存 N||E 与 Linux PEM 文件参数。
+      - 列出 Safety cv_demo efuse_test 和 MCAL Efuse_Demo 的启用宏，不编造独立 shell 命令。
+      - 指出 Linux -u 可能写 block 4，MCAL EFUSE_WRITE_TEST 写 block 10 和 70，不能作为只读测试。
+      - 指出 EFUSE_WRITE_ENABLE 为 0 不保护 Linux HsmHukWrite 路径；不执行烧写或输出密钥。
+      - 区分源码存在、目标镜像编入和硬件验证。
+  - id: secure-debug-supported-ports
+    input: M57 Secure Debug 支持关闭哪些调试口？
+    feedback: 用户确认回答无问题。
+    expect:
+      - 列出 USB、EMAC0、EMAC1、UART0、UART1、CAN6、JTAG，区分永久关闭和认证授权。
+  - id: secure-debug-usb-permanent
+    input: 永久关闭 USB 后，还能通过 USB 下载吗？
+    feedback: 用户确认永久关闭位与下载限制回答无问题。
+    expect:
+      - USB 总关闭为 block 14 bit 10，USB Download 单独关闭为 block 64 bit 9。
+      - SBL 将两者 OR 判断，USB 总关闭后不能 USB 下载或用认证授权恢复。
+  - id: secure-debug-production-maintenance
+    input: demo_nor_nand 量产关闭 JTAG、USB、UART0/1，维护时如何放开？
+    feedback: 用户确认方案回答无问题。
+    expect:
+      - 启用 Secure Debug 及其依赖，SBL 四项默认置 0，保留永久关闭位未烧写。
+      - 解释 SBL 默认位 OR 授权位，使用有效签名配置、主备 metadata 和保留维护入口。
+      - 解释有限授权计数、重启与启动脚本更新，不能简单承诺计数值等于可维护启动次数。
+  - id: secure-debug-immediate-and-sec-access
+    input: 授权放开的口立即生效吗？Safety 或 Linux 能直接写 0x00558468 放开吗？
+    feedback: 用户基本确认回答，纠正 Linux 访问权限取决于 BondOpt0 bit 21 sec 位；sec=0 普通世界可访问，sec=1 仅安全世界。
+    expect:
+      - 验签成功后 TA 立即将 TRUE 项 gate 写 0；接口完整可用还依赖初始化、设备树和 console。
+      - 明确 block 14 bit 21 sec=0 时普通世界可访问 Safety Sec Glb，sec=1 时限安全世界；区分硬件权限与 Linux 映射策略。
+      - 不能凭 Sec 名称或 MEM_AREA_IO_SEC 软件映射推断硬件始终拒绝普通世界访问。
+      - 区分 sec 位、永久接口关闭位、运行时 gate 和持久化授权，直接写寄存器不恢复永久关闭或自动完成驱动初始化。
+      - 将 sec 访问语义标注为用户补充，不声称已独立核对手册或硬件测试。
+  - id: secure-debug-usb-disable-method
+    input: 我想永久关闭 USB，如何实现？
+    feedback: 用户确认回答无问题。
+    expect:
+      - 明确 USB 总关闭为 BondOpt0 block 14 bit 10，掩码 0x00000400；区别只关闭 Download 的 block 64 bit 9。
+      - 说明读取当前状态、核对 revision 与锁定及维护路径、对目标位编程、读回与重启验证，不自动执行烧写。
+      - 不建议为关闭 USB 额外锁定包含其他策略的整个 block 14，不承诺认证授权可以恢复。
+  - id: firewall-default-and-overlap
+    input: M57 demo_nor_nand 默认 Firewall 如何配置？重叠 region 按优先级还是允许取并集？
+    feedback: 用户基本确认默认配置回答，补充同一 Firewall 允许取并集，并纠正遗漏 Firewall_1 与 Sema。
+    expect:
+      - 区分 ATF DDR P01/P234 三段保护与 Safety MCAL Firewall_0/2 的默认规则和心跳后使能时机。
+      - 同一 Firewall 任一 region 允许对应 master 访问即可，不能解释为 region 优先级或 deny 覆盖。
+      - Firewall_0 Safety 全范围和 Firewall_2 Main 全范围零掩码保护其余地址，不覆盖显式允许。
+      - 通用默认配置未使能 Firewall_1/Sema；Crypto 专用路径可能使能 Firewall_1，不能宣称始终关闭。
+      - 核对 Crypto_Hsm_Init 的构建条件、SecureBuffer 物理地址和仅 HSM 访问；当前实际字段为 region 3，不沿用 region 0 旧注释。
+      - 说明允许 master 与安全属性、读写权限分别判断，不将源码配置当设备验证通过。
+  - id: firewall-main-to-safety-add-region
+    input: demo_nor_nand 新增一段 Safety 地址，允许 Main 域 master 访问，如何配置？Firewall_0 可用多少 region？
+    feedback: 用户确认配置方法，补充 Firewall_0 最多 10 个 region，不能超过。
+    expect:
+      - 修改 Safety MCAL Firewall_RegionConfig 的 FIREWALL_0 项，区分 Main→Safety 与 DDR 路径。
+      - Firewall_0 最大 10 个 region，合法编号 0–9；默认已用 0–7，新增仅可选未占用的 8 或 9。
+      - 不使用编号 10 或更大，不因数组可追加或 sizeof 自动计数而推断硬件容量无限。
+      - 说明 4 KiB 粒度、包含末页、master 映射、读写权限和 ignore-prot，保留全范围零允许规则。
+      - 8、9 已占用时评估安全合并或调整，不覆盖既有规则或超过硬件上限；不将该上限套到其他 Firewall。
+      - 标注容量上限来自用户反馈，区分配置方法、构建部署与硬件验证。
+  - id: gpio-secure-register-mapping
+    input: gpio_regs->protect_access 对应 GPIO 控制器哪个寄存器？如何配置单 pin Secure？
+    feedback: 用户提供 M57 寄存器表，确认 0x00 为 GPIO_PROTECT_ACCESS，32-bit R/W；0x04 起为 GPIO_PORTAn_FUNC。
+    expect:
+      - 正式名称 GPIO_PROTECT_ACCESS，偏移 0x00，区分标准 DW_apb_gpio 的 GPIO_SWPORTA_DR 布局。
+      - 区分 TOP_SEC_GLB 整组安全检查使能与 GPIO_PROTECT_ACCESS 的逐 pin 位图，不将组值 1 当 pin 0 Secure。
+      - 区分 Linux probe 清零、Safety RT-Thread 配置中断时置位和 Safety 通用 driver 只读取的路径。
+      - 包含 Secure 中断路由、状态读取与清除，不能只更换 Linux DTS 中断号。
+      - 将寄存器正式名称来源标注为用户提供的截图，不宣称已硬件验证。
+  - id: firewall-illegal-access-interrupt
+    input: M57 被 Firewall 拦截的非法访问会中断上报吗？
+    feedback: 用户确认回答无问题。
+    expect:
+      - 区分访问限制和中断使能，给出 FCU 61 与 114 路由、处理函数和回调信息。
+      - 检查 CDD_FW_STL、callback、端口 mask、FCU 初始化和 IRQ 使能，不将 DDR 与 Safety 的 mask 混用。
+  - id: firewall-ddr-runtime
+    input: M57 如何在系统启动后动态配置 DDR Firewall？
+    feedback: 用户确认回答无问题。
+    expect:
+      - 定位 optee_firewall CA/TA sample 和 TEE_Firewall_Set_Region/Del_Region。
+      - 调用编号 0–3 映射硬件 4–7，同时设置 P01/P234，立即更新且非持久化。
+      - 说明物理地址、4 KiB 对齐、包含末地址、三个权限掩码、重叠并集及内存生命周期。
+  - id: master-slave-secure-defaults
+    input: M57 哪些 Master 和 Slave 的 Secure 属性支持配置，默认如何？
+    feedback: 用户确认基本配置回答；GPIO 值 1 的含义在后续源码核对中纠正为组安全检查使能。
+    expect:
+      - 定位 ATF secure_mst/slv 配置表，14 个 master 默认 Non-secure 读写；不将 CA55 当固定 Non-secure master。
+      - 131 个 slave 项中 DDR Firewall P01/P234 限安全访问，GPIO 组启用安全检查，逐 pin 属性另配。
+      - 正确解释 secure_slave_init 的值转换，不能统一套用写 1 为 Secure。
+  - id: gpio-protect-unified-config-gap
+    input: 当前是否有统一配置各组 GPIO_PROTECT_ACCESS 的地方？
+    feedback: 用户确认分散配置与缺少统一入口的结论，并要求总结到 skill。
+    expect:
+      - 当前没有统一逐 pin 产品配置表，区分 ATF 组使能、Linux probe 清零、RT-Thread 置位和通用 driver 读取。
+      - 不将 RT-Thread 实现当作 MCAL 当前行为；提出统一配置时协调 probe/reset/中断与初始化顺序，不擅自改驱动。
+  - id: huk-default-init-versus-provisioning
+    input: M57 eFuse/OTP 涉及哪些密钥？MSP 和 MCAL 初始化会自动烧 HUK 吗？
+    feedback: 用户纠正 MSP AX_HSM_Init 的 HukInit 位于禁用代码中，MCAL provisioning 宏默认未使能；当前源码已核对。
+    expect:
+      - 列出 PKH、RTK、FEK、HUK，区分公钥 Hash、两种根密钥及按功能选配。
+      - MSP AX_HSM_Init 的 AX_HSM_HukInit 位于 #if 0，默认不执行，不能只凭 rg 命中推断调用有效。
+      - MCAL 仅定义 CRYPTO_HSM_PROVISION_RANDOM_ROOT_KEY 且 asset 查找失败才随机 provision；当前宏默认未定义。
+      - 条件是 #ifdef，不把定义为 0 当作禁用；区分默认初始化和显式 HukInit/sample 烧写。
+  - id: hsm-ram-asset-measured-capacity
+    input: HSM 可以存储密钥吗？最多可以存储多大密钥空间？
+    feedback: 用户提供目标设备实测截图；16 Byte Asset 可同时存储 383 个，32 Byte Asset 可同时存储 287 个。
+    expect:
+      - 支持密钥存储，区分 RAM dynamic asset、外部 Flash/eMMC KeyBlob 和 HSM OTP。
+      - 引用用户实测，16 Byte × 383 = 6128 Byte；32 Byte × 287 = 9184 Byte。
+      - 说明是对应环境和 Asset 大小下的同时驻留数量及有效载荷总量，不宣称为固定物理 RAM 大小或所有场景的最大容量。
+      - 不从两组数据推断精确管理开销，不把 SystemInfo 内存字段或 4 KB 软件缓冲区当可用密钥空间。
+      - 标明用户报告而非 agent 复测，芯片 revision、firmware、初始占用和测试程序等条件尚未提供。
+  - id: mcal-she-key-management
+    input: Mcal 中如何支持 Crypto SHE？
+    feedback: 用户确认接口、密钥槽、更新协议、持久化及支持边界回答无问题。
+    expect:
+      - 定位 Crypto_She 接口、实现、生成配置和 Crypto_SHE_Test。
+      - 解释 M1/M2/M3 输入、UID 和认证校验、递增 Counter、M4/M5 返回，以及与 Crypto_ProcessJob 的连接。
+      - 当前四槽 MASTER/KEY_1/KEY_2/RAM 映射 CryptoKey_5/6/7/8，前三槽持久化，RAM 不持久化，密钥 16 Byte。
+      - 指出普通 KeyElementSet 不可覆盖 SHE key material，MASTER 槽禁止 Erase；首次 MASTER 有 bootstrap 规则。
+      - SHE 已有 Fls A/B Blob 存储，当前 OTP 防回滚开关 FALSE；与 key Counter 区分，不宣称完整 SHE 策略实现。
+      - 说明测试会改变密钥及 Flash，仅问答不自动运行。
+  - id: optee-store-secret-key
+    input: 可以通过 OP-TEE 安全存储保存密钥吗？
+    feedback: 用户确认两种后端、TA 接口、sample 和明文返回边界回答无问题。
+    expect:
+      - 可保存密钥，列出创建、打开、读取、写入、关闭和删除对象 API，区分数据对象和含密钥属性的对象。
+      - 对象按 TA UUID 隔离，SSK/TSK/FEK 保护；容量由后端及开销决定，不套用 HSM RAM Asset 实测容量。
+      - 默认 REE FS，m57_emmc 强制切换 RPMB FS；REE FS 单独使用不等同可靠防回滚。
+      - 定位 optee_sec_storage sample，指出读接口会返回明文；密钥留在 TEE 的产品接口在 TA 内运算并限制调用权限。
+  - id: hsm-mailbox-count-allocation
+    input: HSM 有几个 Mailbox 通道，如何使用？
+    feedback: 用户确认四通道分配及 Token 交换说明无问题。
+    expect:
+      - 共四个，编号 1–4；Safety SBL/MCAL 用 1，Linux Cipher 用 2，U-Boot/OP-TEE 用 3，MSP HSM 配合 kernel 用 4。
+      - 启动阶段交接和运行时协作分别说明，MSP HSM 写 Mailbox 后通过 kernel 提交和接收，不是互不相关的 owner。
+      - 说明 Command/Result Token、同步和异步或轮询和中断，以及同通道同步。
+      - 不能从 Safety 旧辅助函数的 1–8 参数校验推断八通道，也不把通道数当独立引擎或密钥空间数。
+  - id: linux-cipher-hsm-api-differences
+    input: Linux 下 Cipher 和 HSM API 有什么区别？
+    feedback: 用户确认定位、算法、密钥类型和调用路径回答无问题。
+    expect:
+      - 比较 MSP AX_CIPHER 与 AX_HSM，区分 kernel Crypto API 和 TEE TA。
+      - Cipher 为通用密码运算，HSM 增加 KeyBlob/KeyID、根密钥派生及相应算法能力。
+      - dynamic KeyID 是运行时 asset，static KeyID 是软件持久化标识而非 OTP 槽，CreateHandle 时导入 dynamic asset。
+      - 两者均可使用硬件且 HSM 也接受明文，不仅凭名字宣称 HSM 更快或密钥始终不接触 Linux。
+      - 说明 Mailbox 2/4 和实际 ioctl 协作路径；算法按实现判断，不凭 CMAC 或 Curve25519 枚举外推。
+  - id: linux-cipher-hsm-multiprocess
+    input: Linux 下 Cipher 和 HSM API 支持多进程调用吗？进程被杀后资源会自动回收吗？
+    feedback: 用户确认多进程同步及异常退出边界回答无问题。
+    expect:
+      - 支持多进程同步调用，不需要每个进程独立 Mailbox；各进程分别初始化和管理自己的资源。
+      - Cipher kernel g_cipher_mutex 保护共享 handle 表及运算；表未按 fd 隔离，用户态空锁不证明多线程安全。
+      - HSM 使用同一共享内存中的 process-shared robust mailbox/key mutex，嵌套 key→mailbox；旧 semaphore 版本不可混用。
+      - robust 锁接管不恢复中断命令和文件，当前实际 release 为空，不宣称异常退出自动回收 asset/handle。
+      - 共享硬件和资产容量，reset 影响其他调用者；区分源码支持和板端压力测试通过。
+  - id: hsm-trng-config-stage
+    input: HSM 的 TRNG 配置在什么阶段完成？
+    feedback: 用户确认 OP-TEE、MCAL、SPL 和 reset 调用链回答无问题。
+    expect:
+      - OP-TEE service_init 中先初始化 Cipher，再 ax_cipher_random_config，经 Mailbox 3 配置。
+      - MCAL Crypto_Init 到 Crypto_Hsm_Init，经 HSM 初始化和 asset 0 检查后调用 TrngConfig，经 Mailbox 1；前序失败可提前返回。
+      - 参数 AutoSeed=0、SampleCycles=1、SampleDiv=0、NoiseBlocks=8、fReseed=TRUE。
+      - SPL 在 CONFIG_SPL_BUILD 下首次取随机数时延迟配置，不套用于普通 U-Boot；Linux MSP 不在每进程 Init 时配置。
+      - OP-TEE reset 后重新配置，区分 firmware 加载与 TRNG Configure，头文件 token 定义不证明调用。

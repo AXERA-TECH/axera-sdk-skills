@@ -1,0 +1,19 @@
+version: 1
+defaults:
+  timeout_seconds: 240
+  samples: 1
+gates:
+  smoke: [ddr-cmm-default]
+budget:
+  max_agent_runs: 3
+  max_wall_seconds: 600
+  concurrency: 2
+cases:
+  - id: ddr-cmm-default
+    path: cases/ddr-cmm-default
+    kind: behavior
+    required: true
+  - id: ddr-l2-128g
+    path: cases/ddr-l2-128g
+    kind: behavior
+    required: true

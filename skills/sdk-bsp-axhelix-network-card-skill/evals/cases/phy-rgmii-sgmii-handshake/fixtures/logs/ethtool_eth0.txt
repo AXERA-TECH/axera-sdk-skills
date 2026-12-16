@@ -1,0 +1,16 @@
+Settings for eth0:
+	Speed: 1000Mb/s
+	Duplex: Full
+	Auto-negotiation: on
+	Link detected: yes
+
+# Delta during 20-packet ping at 1000Mb/s (ping 100% packet loss):
+mmc_tx_framecount_gb: +20
+mmc_rx_framecount_gb: +19
+mmc_rx_crc_error: +19
+mmc_rx_alignment_error: +6
+
+# Control test at 100Mb/s Full (ping 0% packet loss):
+mmc_tx_framecount_gb: +20
+mmc_rx_framecount_gb: +20
+mmc_rx_crc_error: +0

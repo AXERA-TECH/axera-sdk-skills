@@ -1,60 +1,40 @@
-# 没有日志时如何抓取（Phase 2 前置，AX615 官方口径）
+# 日志采集：先识别项目和实际配置
 
-缺关键日志时**不要硬猜根因**。注意：**AX615 用的是自研 axsyslog 日志系统 + 内核 ramoops，不要套用通用 Linux 的 `dmesg` / `/var/log/syslog` / bootargs `loglevel`。** 下面按「运行期」和「挂死/崩溃」两类给官方抓法。命令/路径以实际 SDK 版本为准。
+## 运行期
 
-> 出处：《00 - AX SDK 使用说明》6.3/6.4（日志系统）、11.2（ramoops）；《25 - AX平台应用与内核Debug使用说明》；《57 - AX AOV解决方案说明》6.15.1；《11 - AX Watchdog 使用说明》。
+SDK 自研驱动/应用日志由 `logserviced` 汇集，`logmesg` 查看近期日志；Linux 原生日志由 `klogd → syslogd`（部分 Debian 为 rsyslog）落盘，`dmesg` 补充原生内核环形缓冲。两条链路都要采集，dmesg 不保证包含 SDK 日志。
 
-## 一、运行期日志（axsyslog 体系）
+先读取 `ps`、`command -v logmesg`、`command -v dmesg`、`cat /proc/ax_proc/logctl`，确认工具、服务和模块等级。查看服务参数、`/etc/logservice.conf`、`/etc/syslog.conf`，Debian 查看相应 rsyslog 配置；若服务指定其他配置，使用实际文件。
 
-- **SDK 各模块 log（ISP/IVPS/VENC/VDEC/SYS/NPU…）**：由 `axsyslogd` + `axklogd` 统一落盘到 **`/opt/data/AXSyslog/syslog/`**（默认 WARN 及以上）。用 `/bin/axdmesg` 查看 SDK 驱动输出的 kernel log（类似 dmesg）。
-- **动态调日志等级**：`/proc/ax_proc/logctl`
-  ```sh
-  cat /proc/ax_proc/logctl                     # 看各模块当前状态/等级 + 用法说明
-  echo klog 11 7 > /proc/ax_proc/logctl        # 把 SYS(id=11) 的 kernel log 提到 DEBUG(7)
-  echo ulog 13 7 > /proc/ax_proc/logctl        # 把 IVPS(id=13) 的 user log 提到 DEBUG
-  echo klog on   > /proc/ax_proc/logctl        # 开/关 kernel log(klog off 关闭)
-  echo target console > /proc/ax_proc/logctl   # 把 user log 直接打到串口(user log only)
-  ```
-  常用模块 id：NPU=6、VENC=7、VDEC=8、SYS=11、IVPS=13、VIN=17（level 0–7，数字越小等级越高，默认 4=WARN）。**改 `logctl` 只当前开机有效**；要持久化改 `/etc/ax_syslog.conf` 后重启。
-- **复现前 dump 一份 CMM 占用**（反查 owner 的基线，挂死后取不到）：
-  ```sh
-  ls /proc/ax_proc/
-  cat /proc/ax_proc/mem_cmm_info > /tmp/cmm_before.txt   # 节点名以实际为准
-  ```
+SDK 当前日志按 `<LOG_SERVICE_path>/AXSyslog/syslog/` 拼接（`rootfs/logservice/logserviced_flash.c`）。保存目录、符号链接、挂载和轮转文件信息，不只收一个最新文件。
 
-## 二、挂死 / 崩溃场景（CPU 卡死、NMI 不响应、栈被截断）——本类问题刚需
+| 已核对项目 | 日志位置与限制 |
+|---|---|
+| 8860 rootfs_extend 默认 | LOG_SERVICE_path=/opt/data，SDK 日志 `/opt/data/AXSyslog/syslog/` |
+| 615 nor | SDK 实际 `/tmp/data/AXSyslog/syslog/`，rcS 链接到 `/opt/data/AXSyslog/syslog`；重启前导出 |
+| 普通 615/8860 syslog.conf | 原生日志 `/opt/data/AXSyslog/kernel/kernel.log` 和 `user.log` |
+| 615 fastemmc syslog.conf | 原生日志 `/customer/data/AXSyslog/kernel/`；SDK 路径另查 logservice 配置 |
+| 615 fastnor logger.sh | 启动日志副本 `/tfcard/bootlogs/0/boot_syslog`，改写根路径后 SDK 日志 `/tfcard/bootlogs/0/AXSyslog/syslog/` |
 
-硬挂时普通串口/文件日志往往抓不到栈（看门狗 WDT0 会因 deadlock 复位系统）。官方手段：
+复现前后采集（先确认节点存在；X6 节点尚未验证，临时文件要及时导出）：
+```sh
+cat /proc/ax_proc/mem_cmm_info > /tmp/cmm_before.txt
+cat /proc/ax_proc/pool > /tmp/pool_before.txt
+```
+记录时间和触发动作，复现后用不同文件名保存；FreeCnt/引用积压应连续采样。保留串口完整日志、应用 stdout/stderr。
 
-- **ramoops / pstore（首选，抓崩溃前的 console 与 oops/backtrace）**：内核已集成、默认关闭，需开 `CONFIG_PSTORE=y`（子开关：`PSTORE_CONSOLE` 存控制台输出、`PSTORE_RAM` 存 panic/oops、`PSTORE_FTRACE` 存函数调用序列）。崩溃后**热重启（复位，切勿断电——log 保存在 RAM）**，然后：
-  ```sh
-  ls  /sys/fs/pstore/
-  cat /sys/fs/pstore/console-ramoops-0     # 崩溃前的控制台输出
-  cat /sys/fs/pstore/dmesg-ramoops-0       # 崩溃时的 oops / backtrace
-  ```
-- **串口还在、但无法输入命令时**（外设回调/挂死场景，《AOV 方案》6.15.1）：
-  ```sh
-  echo 7 > /proc/sys/kernel/printk                          # 抬高 printk 等级
-  echo 0 > /sys/module/printk/parameters/console_suspend    # 禁止 console 在 suspend 时挂起
-  ```
-- **背景**：WDT0 是 CPU 专用看门狗，用于防 deadlock、超时复位系统——所以这类挂死会自动重启，正好配合 ramoops 在重启后读出崩溃日志。
+## 调整日志等级
 
-## 三、稳定复现
+先保存 logctl 原状态，按节点帮助确认语法；只调整相关模块，采集完成后恢复。例如已核对的 615 Linux 4.19 / 8860 Linux 6.18：
+```sh
+echo klog 11 7 > /proc/ax_proc/logctl
+echo ulog 13 7 > /proc/ax_proc/logctl
+echo ulog console > /proc/ax_proc/logctl
+```
+SYS=11、IVPS=13，其他 ID 按实际头文件/节点；console 是输出终端，不保证物理串口。当前解析器还支持 klog file/uart。动态修改只当前启动有效；持久配置按 DTS、服务参数和 `/etc/logservice.conf`，不要照旧文档假定存在 ax_syslog.conf。
 
-- 找到最小复现路径（哪条流、哪个退出动作触发），记录**多线程/多模块的退出顺序**——本类问题极依赖时序。
-- 提高频率：反复 start/stop、切分辨率、压测退出路径；记录概率（如「10 次挂 3 次」），供判断改动是否有效。
+## 挂死和复位
 
-## 四、需要向用户要齐的清单
+提前准备串口与日志导出。pstore/ramoops 仅在确认目标内核配置、后端、保留内存、挂载和复位保持性后使用；仅开 CONFIG_PSTORE 不够。已查多个默认工程未启用，不应要求用户必然能提供 pstore。
 
-1. 串口完整 log + `/opt/data/AXSyslog/syslog/` 下的日志（含挂死前若干秒）。
-2. 若已复位过：`/sys/fs/pstore/console-ramoops-0`、`dmesg-ramoops-0`（完整崩溃栈）。
-3. 复现前的 `/proc/ax_proc/mem_cmm_info` 快照。
-4. 芯片型号 + SDK/BSP 版本。
-5. 出问题数据流经过的模块 + 完整调用序列（含所有 `MemAlloc/MemFree/Mmap/Munmap/Get*/Release*`）。
-6. 复现步骤与概率。
-
-## 五、拿到日志后
-
-回到 Phase 2：跑 `scripts/scan_cmm_log.sh`，对照 `log-keywords.md` 判读，抽出 `phyaddr`，再进 Phase 3。
-
-> 若最终日志里始终没有任何 CMM/pool 关键字，且现象也不符合识别特征，应如实告知「当前证据不支持 CMM 错误释放这一路径」，不要为了套结论而过度解读。
+若已配置，复位后枚举 `/sys/fs/pstore/` 的实际文件，导出 console/oops 等记录；RAM 记录通常不能跨断电。硬挂可能没有机会写栈，不能承诺完整 backtrace。不要在无法输入命令后才让用户执行调试命令。没有栈时继续用日志、时序和代码建立证据。

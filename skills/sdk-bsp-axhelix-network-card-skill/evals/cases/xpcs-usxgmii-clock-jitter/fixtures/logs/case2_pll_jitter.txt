@@ -1,0 +1,21 @@
+=== Case 2: Board A switched to On-chip PLL 100 MHz (USXGMII 5G & 10G, MTU 1500) ===
+EEE: disabled during measurement
+
+[Idle 6-minute window at 5G]
+dmesg: 11 spontaneous "eth1: Link is Down -> Link is Up" events (~100us gap)
+Local XPCS RX (PHY TX -> SoC RX) SR_XS_PCS_KR_STS2 (RO/COR):
+  before: read1=0x7fff (cleared), read2=0x8000 (clean baseline)
+  after:  0x7f3a (bit[15]=0 Block Lock lost, bit[14]=1 High BER, BER_CNT=63, ERR_BLK=0x3a)
+External PHY Host-side SerDes RX (SoC TX -> PHY RX) vendor SDS 5.1 (RO/COR):
+  before: read1=0x40ff (cleared), read2=0x8000 (clean baseline)
+  after:  0x40ff (bit[15]=0 Block Lock lost, bit[14]=1 High BER, ERR_BLK=255 saturated)
+External PHY Copper-side PCS 3/0x21 (RO/COR):
+  before: read1=0x8000, read2=0x8000
+  after:  0x8000 (Block Lock=1, High BER=0, Err=0)
+
+[30s 5G MTU 1500 TCP window without Link Down log]
+Sender mmc_tx_framecount_gb delta:   +12000000
+Receiver mmc_rx_framecount_gb delta: +11996100 (missing ~3900 frames)
+Receiver mmc_rx_crc_error delta:     +6 (few CRC errors, thousands of missing frames)
+Receiver fifo_overflow / rx_buf_unav: 0 / 0
+Note: Identical DTB on Board B shows 0x8000 across all 3 observation points and 0 Retr.

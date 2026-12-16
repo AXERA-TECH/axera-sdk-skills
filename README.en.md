@@ -15,9 +15,10 @@
 <p align="center">
   <video src="docs/assets/axera-sdk-skills-intro.en.mp4" poster="docs/assets/axera-sdk-skills-intro-poster.en.jpg" width="720" controls preload="metadata">
     <a href="docs/assets/axera-sdk-skills-intro.en.mp4"><img src="docs/assets/axera-sdk-skills-intro-poster.en.jpg" width="720" alt="AXERA SDK Skills introduction video" /></a>
-    47-second introduction video. If it does not play, <a href="docs/assets/axera-sdk-skills-intro.en.mp4">open the video file</a>.
   </video>
 </p>
+
+<p align="center"><a href="docs/assets/axera-sdk-skills-intro.en.mp4">Open the English introduction video (MP4, 47 seconds)</a></p>
 
 https://github.com/user-attachments/assets/c2d84b71-7032-4a40-9a88-9bf10bb4cd69
 
@@ -32,13 +33,13 @@ Describe your problem in natural language and provide the chip model, SDK versio
 <a id="skills"></a>
 ## Explore Skills
 
-Choose a skill based on the problem you are working on.
+**v1.1.0** includes 37 standalone skills: nine new and one updated since v1.0.0. This release adds skills for the AXHELIX family (AX8860 / X6) covering SDK builds, boot diagnostics, memory and storage partitioning, PCIe, secure boot, Ethernet, and OTA. It also adds BSP security and sleep/wake skills for the M57 and AX637 series. See the [changelog](CHANGELOG.md) for the full list of changes.
 
 [![AXERA SDK Skills: Skills and Purposes](docs/assets/skills-mindmap-paired.en.svg)](docs/assets/skills-mindmap-paired.en.svg)
 
 [View the full-size SVG](docs/assets/skills-mindmap-paired.en.svg) for skill names, purposes, and chip support. Open it separately to follow skill-name links to the corresponding `SKILL.md`.
 
-The local baseline contains 28 standalone skill entry points. Public availability is determined by the official Release. Check each `SKILL.md` for required inputs, supported chips and SDKs, dependencies, and operational limits.
+Use the [installation catalog](INSTALLATION.md) to find skills for your chip. Both `AX8860` and `AXHELIX` select the same eight skills. AX620 aliases are registered, but this release has no skills for AX620 installation. Check each `SKILL.md` for supported chip models, boards, SDKs, and operating systems.
 
 <a id="start"></a>
 ## Quick Start
@@ -64,15 +65,18 @@ bash install.sh --chip AX615D \
 
 If your agent runs on a remote server or inside a container, install the skills there. The chip filter does not imply that every installed skill supports that chip; check the individual skill's scope.
 
-### Install BSP Skills for M57 / AX637
+### Install Skills by Chip
 
 Select the required target chip:
 
 ```bash
-# M57: ten BSP skills
+# AXHELIX family (AX8860 / X6)
+bash install.sh --chip AXHELIX --target "/absolute/path/to/your-project/.agents/skills"
+
+# M57 BSP skills
 bash install.sh --chip M57 --target "/absolute/path/to/your-project/.agents/skills"
 
-# AX637 / AX637R: eight BSP skills; excludes M57-only FuSa and Safety CAN
+# AX637 / AX637R: excludes M57-only FuSa and Safety CAN
 bash install.sh --chip AX637R --target "/absolute/path/to/your-project/.agents/skills"
 ```
 
@@ -91,6 +95,14 @@ Install the skills for AX615D into the current agent, verify the release assets,
 Release: <link to a specific release>
 ```
 
+**AXHELIX family (AX8860 / X6)**
+
+```text
+Use --chip AXHELIX to install the AXHELIX skills from AXERA SDK Skills v1.1.0 into the current agent.
+Verify the installation and report the actual SKILL.md paths.
+Release: <link to the v1.1.0 release>
+```
+
 **M57**
 
 ```text
@@ -106,11 +118,13 @@ Start a new session or refresh the skill list, then ask your agent:
 
 ```text
 Use sdk-bsp-boot-diag-skill to investigate a boot hang.
-Chip/board: <model>; SDK: <version>; serial log: <path>.
+Chip/board: AX615D / <board>; SDK: <version>; serial log: <path>.
 Report the actual SKILL.md path, then check compatibility and input completeness.
 Identify the failure stage, cite relevant log lines, and suggest verification steps.
 Request missing evidence when needed. Do not modify the project or operate the board yet.
 ```
+
+For boot diagnostics on the AXHELIX family, use `sdk-bsp-axhelix-boot-diag-skill` instead and specify the actual chip model and board.
 
 <a id="usage"></a>
 ## Use Skills in Your Workflow

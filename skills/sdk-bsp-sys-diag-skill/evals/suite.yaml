@@ -5,8 +5,8 @@ defaults:
 gates:
   smoke: [av-exit-hang-getframe]
 budget:
-  max_agent_runs: 6
-  max_wall_seconds: 900
+  max_agent_runs: 9
+  max_wall_seconds: 1500
   concurrency: 2
 cases:
   - id: av-exit-hang-getframe
@@ -27,5 +27,17 @@ cases:
     required: true
   - id: cmm-partition-nomem
     path: cases/cmm-partition-nomem
+    kind: behavior
+    required: true
+  - id: ax8860-pool-pressure
+    path: cases/ax8860-pool-pressure
+    kind: behavior
+    required: true
+  - id: ax615-log-path
+    path: cases/ax615-log-path
+    kind: behavior
+    required: true
+  - id: vin-failed-only
+    path: cases/vin-failed-only
     kind: behavior
     required: true

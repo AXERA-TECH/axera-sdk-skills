@@ -1,0 +1,1 @@
+把 AXHelix `PCIe5_2` 配成 RC 接 NVMe，DTS 怎么写？需要注意什么？

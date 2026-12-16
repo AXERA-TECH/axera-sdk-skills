@@ -1,0 +1,28 @@
+&pcie0 {
+	status = "okay";
+	phys = <&combophy0>;
+	phy-names = "pcie-phy";
+};
+
+&eth0 {
+	status = "okay";
+	phy-mode = "rgmii-id";
+	phy-handle = <&rtl8211f_phy>;
+	/* Delay is provided internally by RTL8211F; rgmii_clk_dly is intentionally omitted. */
+	mdio {
+		rtl8211f_phy: ethernet-phy@2 {
+			compatible = "ethernet-phy-id001c.c916", "ethernet-phy-ieee802.3-c22";
+			reg = <2>;
+			max-speed = <1000>;
+		};
+	};
+};
+
+&eth1 {
+	status = "okay";
+	pcs-handle = <&xpcs0>;
+	phys = <&combophy0>;
+	phy-names = "serdes";
+	phy-mode = "usxgmii";
+	managed = "in-band-status";
+};

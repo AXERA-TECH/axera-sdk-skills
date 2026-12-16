@@ -1,0 +1,17 @@
+# Synthetic evaluation sample. Not captured from a board.
+				{
+					filename = "kernel.bin";
+					device = "/dev/link/ota_kernel";
+					type = "raw";
+					#type = "rdiff_image";
+					compressed = "zlib";
+					properties: {
+						rdiffbase = ["/dev/link/ota_kernel_b"];
+					};
+				},
+				{
+					filename = "rootfs.img";
+					device = "/dev/link/ota_rootfs";
+					type = "raw_fs";
+					compressed = "zlib";
+				},

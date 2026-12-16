@@ -1,0 +1,4 @@
+# Synthetic evaluation sample. Not captured from a board.
+mmc1: new ultra high speed SDR104 SDHC card at address aaaa
+mmcblk1: mmc1:aaaa SD16G 14.8 GiB
+ mmcblk1: p1

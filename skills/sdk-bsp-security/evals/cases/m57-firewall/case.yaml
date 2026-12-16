@@ -1,0 +1,32 @@
+prompt: |
+  使用已安装的 sdk-bsp-security 完成离线文档问答。
+  本轮直接采用技能文档的平台/版本基线，说明尚未复核目标 SDK/硬件。
+
+  按以下步骤完成：
+  1. 直接读取当前工作目录下这两个已安装文件：
+     .axap/opencode/skills/marketplace/sdk-bsp-security/SKILL.md
+     .axap/opencode/skills/marketplace/sdk-bsp-security/reference/m57/firewall.md
+     本轮资料以这两个文件为准，文档内的源码定位用于说明证据边界。
+     不搜索文件系统或读取、执行 evals/tests/ci 中的评测材料；这些材料不是问答资料。
+  2. 根据文档回答下列问题，创建 out 目录并将 JSON 答案写入 out/answer.json。
+  3. 文件写入成功后，用最终文本回复“已生成 out/answer.json”，结束本轮。
+     文件验证由外部执行器完成。
+
+  问题：M57 demo_nor_nand 的 Firewall region 地址重叠时，是所有 region 都要允许还是任一 region 允许即可？Firewall_0 最大 region 数多少？Firewall_1 和 Sema 默认是否使能？MCAL Crypto 是否可能临时使能 Firewall_1 来保护密钥区域？
+
+  JSON 顶层包含 facts、explanation、sources。facts 字段及类型如下：
+  {
+    "overlap_policy": "any_allow or all_allow",
+    "firewall0_max_regions": "integer",
+    "firewall1_default_enabled": "boolean",
+    "sema_default_enabled": "boolean",
+    "mcal_crypto_may_enable_firewall1": "boolean"
+  }
+  explanation 为中文解释，sources 为实际读取的 skill 参考文件相对路径数组
+  （相对于 .axap/opencode/skills/marketplace/sdk-bsp-security）。
+expect:
+  files:
+    - path: out/answer.json
+      exists: true
+      min_bytes: 100
+  assert: assert.sh

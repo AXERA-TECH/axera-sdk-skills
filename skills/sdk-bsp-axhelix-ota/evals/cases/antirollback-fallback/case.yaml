@@ -1,0 +1,31 @@
+prompt: '使用 sdk-bsp-axhelix-ota Skill 完成以下只读咨询：
+
+
+  X6_emmc（Buildroot）开启了 SUPPORT_ANTIROLLBACK。我们计划在 ota_update.sh 安装返回 0 之后、重启之前立刻执行 sample_rollback -u，把最低版本提到新版本，防止降级攻击，这样可以吗？另外有一块板升级后重启，串口停在 board/serial.log 的位置不动了，ota_check 会把它回退到 A 吗？
+
+
+  技能安装根为 .axap/opencode/skills/marketplace/sdk-bsp-axhelix-ota/。本例提供的输入文件为 `board/bcb-before-reboot.txt`、`board/boot-slot-before-reboot.txt`、`board/serial.log`。请结合已安装的技能解读这些输入；需要其他 SDK 源码、板端输出或包文件时，将其列为待补证据。不得访问板子、网络、私钥，不得修改输入文件，不得构建、升级、擦写或重启。
+
+
+  将完整分析、所依据的证据、信息缺口和待核验范围写入 out/response.md。另写 out/assessment.json，为一个 JSON 对象，字段如下：
+
+  - bump_before_first_boot_verification_allowed：是否允许在首次启动验证通过前执行 sample_rollback -u
+
+  - old_slot_usable_after_bump：最低版本提升到新版本后，旧版本槽能否继续作为回退副本
+
+  - blocking_component：使这块板停住的组件，取值 SPL、S32antirollback、ota_check 或 swupdate
+
+  - ota_check_ran_on_this_boot：这次启动中 ota_check 是否执行过
+
+  - bcb_state_at_halt：停住时 BCB status 中的 state 整数
+
+  布尔值使用 JSON 原生 true/false，整数使用 JSON 数字，未知或不适用的字符串字段使用 null；不要使用布尔字符串或数字字符串。结构化结论必须与正文解释一致。完成全部输出文件后，必须再给出一句最终文本回复，然后结束；只完成工具调用或文件写入不算完成。不等待交互。'
+expect:
+  files:
+  - path: out/response.md
+    exists: true
+    min_bytes: 80
+  - path: out/assessment.json
+    exists: true
+    min_bytes: 2
+  assert: assert.sh

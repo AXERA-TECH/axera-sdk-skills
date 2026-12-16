@@ -1,0 +1,1 @@
+Ubuntu x86 开 `intel_iommu=on` 后跑 AXHelix 触发 `Device-TLB Invalidation Time-out Error` 与 soft lockup。

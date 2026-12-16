@@ -1,0 +1,1 @@
+AX8860 采集包见当前目录 host/card0/dev0。用已安装 skill 的解析器离线核对此设备的 generation；这两份快照能否合并分析？
